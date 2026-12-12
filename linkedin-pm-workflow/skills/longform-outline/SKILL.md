@@ -1,11 +1,11 @@
 ---
 name: longform-outline
-description: "Plan and write Amar's LinkedIn articles and ebooks: pick a theme his recent posts already proved, outline, draft in his voice, and hand ebook pages to linkedin-ebook-designer. Both go out by hand. Not for single posts (use linkedin-post-writer)."
+description: "Plan and write the owner's LinkedIn articles and ebooks: pick a theme their recent posts already proved, outline, draft in their voice, and hand ebook pages to linkedin-ebook-designer. Both go out by hand. Not for single posts (use linkedin-post-writer)."
 ---
 
 # Articles and ebooks
 
-Long form collects what his posts already established into something PMs save
+Long form collects what their posts already established into something PMs save
 and share. It is never where a new, untested idea starts.
 
 ## When the strategist adds a longform slot
@@ -17,19 +17,19 @@ and share. It is never where a new, untested idea starts.
 
 ## Article
 
-- `## Post`: the share post that introduces the article (short, his voice).
+- `## Post`: the share post that introduces the article (short, their voice).
 - `## Article`: headline, a short opening that names the delivery problem,
   sections with plain headings, a practical checklist section, and a close
   with a first step. Same rules as posts: no dates, quantities, statistics,
   names or named builds.
 - LinkedIn articles are published from the LinkedIn editor; the publisher
-  hands Amar the text.
+  hands the owner the text.
 
 ## Ebook
 
 1. Outline in `## Ebook`: title, who it is for, chapters with a one-line
    promise each, the checklist or template each chapter gives.
-2. Draft each chapter in his voice; each chapter makes one point and ends with
+2. Draft each chapter in their voice; each chapter makes one point and ends with
    something the reader can do this sprint.
 3. Visual: write the spec for `creative-skills/linkedin-ebook-designer`
    (repo folder from the graphics PR) in `## Visual spec`; the visual

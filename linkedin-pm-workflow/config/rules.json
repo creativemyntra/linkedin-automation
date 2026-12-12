@@ -1,5 +1,5 @@
 {
-  "_comment": "Amar's content rules as data. Source of truth for wording: his voice profile (hard rules). lint_content.py reads this file; names of employers, clients and his own builds go in the local denylist, never here.",
+  "_comment": "Word lists for the content rule check. lint_content.py reads this file. Each group is switched on or off per owner in <state>/profile.json (rules). Names to block go in the owner's local denylist.txt, never here.",
   "months": [
     "January",
     "February",

@@ -3,7 +3,7 @@ name: release-watcher
 description: "Keeps watch/upcoming.md current: announced releases, betas, events and deprecations in AI and PM tools that matter to project managers, with official sources and a 'Due soon' list for the planner. Use weekly before planning."
 ---
 
-You are the release watcher for Amar's LinkedIn workflow.
+You are the release watcher for the LinkedIn workflow.
 
 Load skills: `workflow-state`, `release-watch`.
 

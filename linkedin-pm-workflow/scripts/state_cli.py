@@ -6,11 +6,11 @@
     state_cli.py set-status ITEM-ID STATUS [--publora-id ID]
     state_cli.py list [--week MONDAY] [--status STATUS]
     state_cli.py check STAGE [--week MONDAY]     handoff check for a stage
-    state_cli.py review-pack --week MONDAY      Gate B pack Amar reads
+    state_cli.py review-pack --week MONDAY      Gate B pack the owner reads
     state_cli.py write-review ITEM-ID --verdict pass|fail [--note "..."]
     state_cli.py summary                        what waits at each gate
 
-Agents never set "approved": only Amar's typed "approve <ITEM-ID>" does,
+Agents never set "approved": only the owner's typed "approve <ITEM-ID>" does,
 through the approval hook. "scheduled" needs an active approval.
 """
 from __future__ import annotations
@@ -55,12 +55,14 @@ PLAN_HEADINGS = ["## Anchor post", "## Slots", "## Upcoming watch"]
 def cmd_init(root: pathlib.Path, _args) -> int:
     for sub in ("weeks", "watch"):
         (root / sub).mkdir(parents=True, exist_ok=True)
-    templates = wf_state.plugin_root() / "config"
+    templates = wf_state.plugin_root() / "config" / "templates"
+    for name in ("profile.json", "voice-profile.md", "story-bank.md"):
+        if not (root / name).exists():
+            shutil.copy(templates / name, root / name)
     if not (root / "denylist.txt").exists():
-        shutil.copy(templates / "denylist.example.txt", root / "denylist.example.txt")
-        print(f"Fill in {root/'denylist.txt'} (template copied as denylist.example.txt).")
+        shutil.copy(templates / "denylist.txt", root / "denylist.example.txt")
     for name, head in (("post-log.md", "# Post log\n\n| Item | Week | Type | Slot | Pillar | Hook type | "
-                                       "Visual | Reactions | Comments | Reposts | Impressions (Amar) | Notes |\n"
+                                       "Visual | Reactions | Comments | Reposts | Impressions (owner) | Notes |\n"
                                        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"),
                        ("learnings.md", "# Learnings\n\n## Keep doing\n\n## Stop doing\n\n## Test next\n"),
                        ("watch/upcoming.md", "# Upcoming releases and events\n\n| Expected | What | Source | "
@@ -69,6 +71,8 @@ def cmd_init(root: pathlib.Path, _args) -> int:
         if not path.exists():
             path.write_text(head, encoding="utf-8")
     print(f"State folder ready: {root}")
+    if not wf_state.load_profile(root)["owner_name"]:
+        print("Next: run /setup to add your name, voice, blocked names and workflow plan.")
     return 0
 
 
@@ -101,7 +105,7 @@ def cmd_set_status(root, args) -> int:
     meta, body = wf_state.read_item(path)
     old, new = meta.get("status", "planned"), args.status
     if new == "approved":
-        print("Only Amar's typed 'approve <ITEM-ID>' sets approved.", file=sys.stderr)
+        print("Only the owner's typed 'approve <ITEM-ID>' sets approved.", file=sys.stderr)
         return 3
     if new == "plan-approved" and not wf_state.plan_approved(root, meta.get("week", "")):
         print("The week plan isn't approved yet.", file=sys.stderr)
@@ -239,12 +243,15 @@ def cmd_summary(root, _args) -> int:
         meta, _ = wf_state.read_item(path)
         counts.setdefault(meta.get("week", "?"), {}).setdefault(meta.get("status", "?"), []).append(path.stem)
     lines = ["LinkedIn workflow state:"]
+    if not root.is_dir() or not wf_state.load_profile(root)["owner_name"]:
+        lines.append("- setup not finished: run /setup (it walks through profile, voice, blocked names "
+                     "and workflow plan)")
     for week in sorted(counts)[-3:]:
-        gate_a = "approved" if wf_state.plan_approved(root, week) else "waiting on Amar"
+        gate_a = "approved" if wf_state.plan_approved(root, week) else f"waiting on {wf_state.owner_name(root)}"
         parts = ", ".join(f"{s}: {len(ids)}" for s, ids in sorted(counts[week].items()))
         lines.append(f"- week of {week}: plan {gate_a}; {parts}")
         if counts[week].get("reviewed"):
-            lines.append(f"  Gate B waiting on Amar: {', '.join(counts[week]['reviewed'])}")
+            lines.append(f"  Gate B waiting on {wf_state.owner_name(root)}: {', '.join(counts[week]['reviewed'])}")
     watch = root / "watch" / "upcoming.md"
     if watch.is_file():
         soon = []
@@ -260,7 +267,7 @@ def cmd_summary(root, _args) -> int:
         if soon:
             lines.append("- upcoming in the next fortnight: " + str(len(soon)) + " watch items")
     if not (root / "denylist.txt").is_file():
-        lines.append("- denylist.txt missing: publishing stays blocked until Amar fills it in")
+        lines.append(f"- denylist.txt missing: publishing stays blocked until {wf_state.owner_name(root)} fills it in")
     print("\n".join(lines))
     return 0
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check LinkedIn content against Amar's hard rules.
+"""Check LinkedIn content against the owner's content rules.
 
 Usage:
     lint_content.py ITEM.md [--json]          lint the public sections of an item file
@@ -8,17 +8,17 @@ Usage:
 
 Exit codes: 0 clean (warnings allowed), 1 rule errors, 2 usage error.
 
-Rules (config/rules.json, wording from his voice profile):
+Rules (word lists in config/rules.json; switches in <state>/profile.json):
   error  any digit, month, weekday, relative date, quantity word, %, currency
-  error  a name from the local denylist (employer, client, team, named builds)
+  error  a name from the local denylist (always on)
   error  banned AI-signature phrases, em dash, "replaces the team" claims
   error  over the LinkedIn length limits
-  warn   hashtags outside 3 to 5, denylist file missing
+  warn   hashtags outside the profile's range, denylist file missing
 
 An item may list `allow:` words in its frontmatter (semicolon separated) to
 pass a specific date or quantity finding, for example a product version. The
 allow list never covers denylist names or the em dash, and the reviewer and
-the approval pack show every allowed word to Amar.
+the approval pack show every allowed word to the owner.
 """
 from __future__ import annotations
 
@@ -34,8 +34,17 @@ import wf_state  # noqa: E402
 RULES_PATH = wf_state.plugin_root() / "config" / "rules.json"
 
 
-def load_rules() -> dict:
-    return json.loads(RULES_PATH.read_text(encoding="utf-8"))
+def load_rules(root: pathlib.Path | None = None) -> dict:
+    """Word lists from the plugin, switched by the owner's profile.json."""
+    rules = json.loads(RULES_PATH.read_text(encoding="utf-8"))
+    switches = wf_state.load_profile(root or wf_state.state_dir())["rules"]
+    rules["switches"] = switches
+    hashtags = switches.get("hashtags")
+    if isinstance(hashtags, dict):
+        rules["hashtags"] = {**rules["hashtags"], **hashtags}
+    extra = switches.get("extra_banned_phrases") or []
+    rules["banned_phrases"] = list(rules["banned_phrases"]) + [p for p in extra if isinstance(p, str) and p]
+    return rules
 
 
 def load_denylist(root: pathlib.Path) -> tuple[list[str], bool]:
@@ -68,6 +77,8 @@ def lint_text(text: str, section: str, rules: dict, denylist: list[str],
               allow: list[str] | None = None) -> list[dict]:
     allow_l = {a.lower() for a in (allow or [])}
     out: list[dict] = []
+    on = {k: bool(v) for k, v in rules.get("switches", {}).items() if not isinstance(v, (dict, list))}
+    dates, qty = on.get("dates", True), on.get("quantities", True)
 
     def add(sev, rule, m, overridable=True):
         token = m.group(0)
@@ -80,40 +91,40 @@ def lint_text(text: str, section: str, rules: dict, denylist: list[str],
     for phrase in rules.get("quantity_allow", []):
         masked = re.sub(re.escape(phrase), lambda m: " " * len(m.group(0)), masked, flags=re.I)
 
-    for m in re.finditer(r"\S*\d\S*", text):
+    for m in re.finditer(r"\S*\d\S*", text) if (dates or qty) else ():
         add("error", "no-digits", m)
-    for month in rules["months"]:
+    for month in rules["months"] if dates else ():
         for m in re.finditer(r"(?<![\w-])" + re.escape(month) + r"(?![\w-])", text):
             add("error", "no-months", m)
     ctx = "|".join(rules["may_context_words"])
-    for m in re.finditer(r"\b(?:" + ctx + r")\s+(May)\b|\bMay\s+\d", text, re.I):
+    for m in re.finditer(r"\b(?:" + ctx + r")\s+(May)\b|\bMay\s+\d", text, re.I) if dates else ():
         if "May" in m.group(0):
             add("error", "no-months", m)
-    for day in rules["weekdays"]:
+    for day in rules["weekdays"] if dates else ():
         for m in _word(day).finditer(text):
             add("error", "no-weekdays", m)
-    for pattern in rules["relative_dates"]:
+    for pattern in rules["relative_dates"] if dates else ():
         for m in re.finditer(r"\b" + pattern + r"\b", text, re.I):
             add("error", "no-relative-dates", m)
-    for word in rules["quantity_words"]:
+    for word in rules["quantity_words"] if qty else ():
         for m in _word(word).finditer(masked):
             add("error", "no-quantities", m)
-    for phrase in rules["quantity_phrases"]:
+    for phrase in rules["quantity_phrases"] if qty else ():
         for m in _word(phrase).finditer(text):
             add("error", "no-quantities", m)
-    for sym in rules["symbols"]:
+    for sym in rules["symbols"] if qty else ():
         for m in re.finditer(re.escape(sym), text):
             add("error", "no-quantity-symbols", m)
-    for phrase in rules["banned_phrases"]:
+    for phrase in rules["banned_phrases"] if on.get("banned_phrases", True) else ():
         pat = re.escape(phrase)
         pat = (r"(?<![\w-])" + pat) if phrase[0].isalnum() else pat
         pat = (pat + r"(?![\w-])") if phrase[-1].isalnum() else pat
         for m in re.finditer(pat, text, re.I):
             add("error", "banned-phrase", m)
-    for pattern in rules["replace_people_patterns"]:
+    for pattern in rules["replace_people_patterns"] if on.get("replace_people", True) else ():
         for m in re.finditer(r"\b" + pattern + r"\b", text, re.I):
             add("error", "no-replacing-people", m, overridable=False)
-    for m in re.finditer(rules["em_dash"], text):
+    for m in re.finditer(rules["em_dash"], text) if on.get("em_dash", True) else ():
         add("error", "no-em-dash", m, overridable=False)
     for name in denylist:
         for m in _word(name).finditer(text):
@@ -143,7 +154,7 @@ def lint_text(text: str, section: str, rules: dict, denylist: list[str],
 def lint_item(path: pathlib.Path, root: pathlib.Path | None = None) -> dict:
     meta, body = wf_state.read_item(path)
     root = root or path.resolve().parents[3]
-    rules = load_rules()
+    rules = load_rules(root)
     denylist, found = load_denylist(root)
     allow = [a.strip() for a in meta.get("allow", "").split(";") if a.strip()]
     findings = []
@@ -181,7 +192,7 @@ def main(argv: list[str]) -> int:
     if args[0] == "--text" or args[0] == "-":
         text = args[1] if args[0] == "--text" and len(args) > 1 else sys.stdin.read()
         denylist, found = load_denylist(root)
-        findings = lint_text(text, "post", load_rules(), denylist)
+        findings = lint_text(text, "post", load_rules(root), denylist)
         if not found:
             findings.append({"severity": "warn", "rule": "denylist-missing", "match": str(root / "denylist.txt"),
                              "section": "-", "line": 0})

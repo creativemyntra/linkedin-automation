@@ -19,6 +19,8 @@
 
 > **On another platform too?** The same team ships matching marketing skill bundles for [X (Twitter)](https://github.com/sergebulaev/x-skills) · [Instagram](https://github.com/sergebulaev/instagram-skills) · [YouTube](https://github.com/sergebulaev/youtube-skills) · [TikTok](https://github.com/sergebulaev/tiktok-skills) · [Threads](https://github.com/sergebulaev/threads-skills) · [Facebook](https://github.com/sergebulaev/facebook-skills). Same voice engine, same approve-before-publish flow.
 
+> **This fork also ships the LinkedIn PM Workflow plugin** by Amar Singh: stage agents, approval hooks, a `/setup` wizard and a workflow memory, built on these skills. Install with `/plugin marketplace add creativemyntra/linkedin-automation` and `/plugin install linkedin-pm-workflow@creativemyntra-linkedin`. See [linkedin-pm-workflow/README.md](linkedin-pm-workflow/README.md).
+
 ## Install
 
 Pick whichever way you use Claude Code or Codex:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse hook: nothing reaches LinkedIn without Amar's recorded approval.
+"""PreToolUse hook: nothing reaches LinkedIn without the owner's recorded approval.
 
 Matched tools: every Publora tool, any MCP tool with "linkedin" in its name,
 and Bash (to stop the bundle's posting scripts and raw API calls).
@@ -11,7 +11,7 @@ and Bash (to stop the bundle's posting scripts and raw API calls).
   comments or reshares                                 allowed only when the
                                                        exact text matches an
                                                        active approval
-  every other write (reactions, deletes, company_*)    denied: Amar does it
+  every other write (reactions, deletes, company_*)    denied: the owner does it
                                                        in Publora himself
   Bash running schedule_post.py, post_comment.py, or calling the Publora or
   LinkedIn API directly                                denied
@@ -44,7 +44,7 @@ def decide(decision: str, reason: str) -> None:
 
 def lint_errors(text: str, root: pathlib.Path) -> tuple[list[dict], bool]:
     denylist, found = lint_content.load_denylist(root)
-    findings = lint_content.lint_text(text, "post", lint_content.load_rules(), denylist)
+    findings = lint_content.lint_text(text, "post", lint_content.load_rules(root), denylist)
     return [f for f in findings if f["severity"] == "error"], found
 
 
@@ -62,12 +62,12 @@ def check_approved_text(root, text, comment) -> str:
     """Return '' if allowed, else the reason to deny."""
     rec = wf_state.approved_by_hash(root, wf_state.sha(text))
     if not rec:
-        return ("No active approval matches this exact text. Amar approves an item by typing "
+        return ("No active approval matches this exact text. The owner approves an item by typing "
                 "'approve <ITEM-ID>' after the review pack; any edit after that needs a new approval.")
     if comment is not None and wf_state.sha(comment) != rec.get("comment_sha", ""):
-        return f"The first comment differs from the one Amar approved for {rec['id']}."
+        return f"The first comment differs from the one {wf_state.owner_name(root)} approved for {rec['id']}."
     if comment is None and rec.get("comment_sha"):
-        return f"Amar approved {rec['id']} with a first comment; send the same comment or get a new approval."
+        return f"{wf_state.owner_name(root)} approved {rec['id']} with a first comment; send the same comment or get a new approval."
     return ""
 
 
@@ -127,12 +127,12 @@ def guard(event: dict) -> tuple[str, str]:
             return "deny", f"{path.stem} has no active approval."
         hashes = wf_state.item_hashes(body)
         if hashes["post_sha"] != rec.get("post_sha") or hashes["comment_sha"] != rec.get("comment_sha", ""):
-            return "deny", f"{path.stem} was edited after Amar approved it."
+            return "deny", f"{path.stem} was edited after {wf_state.owner_name(root)} approved it."
         if "content" in data and wf_state.sha(data["content"]) != rec.get("post_sha"):
-            return "deny", f"The new content differs from the text Amar approved for {path.stem}."
+            return "deny", f"The new content differs from the text {wf_state.owner_name(root)} approved for {path.stem}."
         if ("firstComment" in data or "firstComments" in data) and \
                 wf_state.sha(comment_text(data)) != rec.get("comment_sha", ""):
-            return "deny", f"The first comment differs from the one Amar approved for {path.stem}."
+            return "deny", f"The first comment differs from the one {wf_state.owner_name(root)} approved for {path.stem}."
         return "allow", ""
 
     if short in ("linkedin_create_comment", "linkedin_create_reshare"):
@@ -143,7 +143,7 @@ def guard(event: dict) -> tuple[str, str]:
         return ("deny", why) if why else ("allow", "")
 
     return "deny", (f"{short} is outside this workflow's publishing path, so it's blocked. "
-                    "Amar can do it in Publora himself.")
+                    "The owner can do it in Publora directly.")
 
 
 def main() -> int:

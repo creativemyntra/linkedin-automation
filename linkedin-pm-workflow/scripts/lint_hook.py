@@ -7,7 +7,7 @@ Matched tools: Write, Edit, MultiEdit. Acts only on
   1. Runs the rule check on the item's public sections. Errors go back to
      the agent as a block, so it fixes the text before moving on.
   2. Stops drafting ahead of Gate A: an item past "planned" in a week whose
-     plan Amar hasn't approved is flagged.
+     plan the owner hasn't approved is flagged.
   3. Voids a stale approval: if an approved item's text no longer matches
      the approved hash, its status goes back to "drafted" and the agent is told.
 """
@@ -51,7 +51,7 @@ def main() -> int:
 
     if status in DRAFTED_OR_LATER and not wf_state.plan_approved(root, week):
         problems.append(f"The plan for {week} isn't approved (Gate A), so items can't be drafted yet. "
-                        f"Set this item back to 'planned' and wait for Amar's 'approve plan {week}'.")
+                        f"Set this item back to 'planned' and wait for {wf_state.owner_name(root)}'s 'approve plan {week}'.")
 
     if status == "approved":
         rec = wf_state.active_approval(root, path.stem)
@@ -60,7 +60,7 @@ def main() -> int:
             meta["status"] = "drafted"
             meta.pop("approved_sha", None)
             wf_state.write_item(path, meta, body)
-            problems.append(f"{path.stem} changed after Amar approved it, so its status is back to "
+            problems.append(f"{path.stem} changed after {wf_state.owner_name(root)} approved it, so its status is back to "
                             "'drafted'. It needs a new review and a new approval.")
 
     has_public = bool(wf_state.public_text(body))

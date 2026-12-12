@@ -10,6 +10,8 @@ Everything the agents hand to each other lives in one state folder:
       watch/upcoming.md                 release-watcher output
       approvals.jsonl                   written ONLY by the approval hook
       post-log.md, learnings.md         reach-analyst output (Gate C)
+      profile.json                      owner name and rule switches (setup)
+      voice-profile.md, story-bank.md   the owner's voice and material
       denylist.txt                      local names that must never appear
 
 The folder is resolved from LINKEDIN_STATE_DIR, else ./linkedin-state under
@@ -30,13 +32,13 @@ from typing import Optional
 STATUSES = [
     "idea",        # trend-scout or release-watcher suggested it
     "planned",     # in the week plan, waiting on Gate A
-    "plan-approved",  # Amar approved the plan (Gate A)
+    "plan-approved",  # the owner approved the plan (Gate A)
     "drafted",     # post-writer or longform-writer wrote it
     "designed",    # visual-designer attached a visual (optional step)
     "reviewed",    # compliance-reviewer passed it
-    "approved",    # Amar approved the exact text (Gate B), hook-written
+    "approved",    # the owner approved the exact text (Gate B), hook-written
     "scheduled",   # publisher scheduled it in Publora
-    "manual",      # publisher handed it to Amar to post by hand (poll, PDF, article)
+    "manual",      # publisher handed it to the owner to post by hand (poll, PDF, article)
     "published",   # live; reach-analyst may read it
     "dropped",
 ]
@@ -57,7 +59,7 @@ TRANSITIONS = {
 }
 
 ITEM_TYPES = {"post", "poll", "article", "carousel", "ebook", "comment"}
-# Types Publora cannot carry; the publisher hands these to Amar.
+# Types Publora cannot carry; the publisher hands these to the owner.
 MANUAL_TYPES = {"poll", "article", "carousel", "ebook"}
 
 APPROVALS = "approvals.jsonl"
@@ -72,6 +74,80 @@ def state_dir(cwd: Optional[str] = None) -> pathlib.Path:
 
 def plugin_root() -> pathlib.Path:
     return pathlib.Path(__file__).resolve().parent.parent
+
+
+PROFILE_DEFAULTS = {
+    "owner_name": "",
+    "linkedin_url": "",
+    "timezone": "",
+    "focus": "",
+    "pillars": [],
+    "connectors": {"scheduler": "", "scraper": ""},
+    "workflow": {
+        "posts_per_week": 3,
+        "days": [],
+        "times": [],
+        "publish_channel": "",
+        "gates": {"plan": True, "text": True, "learnings": True},
+    },
+    "routines": [],
+    "setup": {},
+    "rules": {
+        "dates": True,
+        "quantities": True,
+        "banned_phrases": True,
+        "em_dash": True,
+        "replace_people": True,
+        "hashtags": {"min": 3, "max": 5},
+        "extra_banned_phrases": [],
+    },
+}
+
+
+def load_profile(root: pathlib.Path) -> dict:
+    """The owner's setup from <state>/profile.json, filled in over the defaults.
+
+    Nothing personal is hardcoded in the plugin: the owner's name and any
+    rule switches come from this file, which `state_cli.py init` creates.
+    """
+    profile = json.loads(json.dumps(PROFILE_DEFAULTS))
+    path = root / "profile.json"
+    if path.is_file():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            data = {}
+        if isinstance(data, dict):
+            for key, value in data.items():
+                if isinstance(profile.get(key), dict) and isinstance(value, dict):
+                    for sub, subval in value.items():
+                        if isinstance(profile[key].get(sub), dict) and isinstance(subval, dict):
+                            profile[key][sub].update(subval)
+                        else:
+                            profile[key][sub] = subval
+                else:
+                    profile[key] = value
+            if isinstance(profile.get("owner_name"), str):
+                profile["owner_name"] = profile["owner_name"].strip()
+            else:
+                profile["owner_name"] = ""
+    # The text gate (approval of the exact words before publishing) can't be
+    # switched off: the publish guard depends on it.
+    profile["workflow"]["gates"]["text"] = True
+    return profile
+
+
+def save_profile(root: pathlib.Path, profile: dict) -> None:
+    root.mkdir(parents=True, exist_ok=True)
+    path = root / "profile.json"
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(profile, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def owner_name(root: pathlib.Path) -> str:
+    """The owner's name for messages, or 'the owner' before setup."""
+    return load_profile(root)["owner_name"] or "the owner"
 
 
 def monday_of(day: Optional[_dt.date] = None) -> str:
@@ -219,7 +295,13 @@ def plan_path(root: pathlib.Path, week: str) -> pathlib.Path:
     return root / "weeks" / week / "plan.md"
 
 
+def plan_gate_on(root: pathlib.Path) -> bool:
+    return bool(load_profile(root)["workflow"]["gates"].get("plan", True))
+
+
 def plan_approved(root: pathlib.Path, week: str) -> bool:
+    if not plan_gate_on(root):
+        return True
     plan = plan_path(root, week)
     if not plan.is_file():
         return False

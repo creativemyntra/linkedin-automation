@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""UserPromptSubmit hook: record Amar's approvals from his own typed message.
+"""UserPromptSubmit hook: record the owner's approvals from their own typed message.
 
 Only a prompt the user submits reaches this hook, so a line here is the one
-mechanical proof that Amar approved something. Agents cannot write the
+mechanical proof that the owner approved something. Agents cannot write the
 ledger (guard_ledger.py blocks it).
 
 Recognised lines (anywhere in the prompt, one per line, case-insensitive):
@@ -16,7 +16,7 @@ passed on the current text, and the rule check passes now. The hash of the
 text is stored, so any later edit voids the approval.
 
 The hook never blocks the prompt; it adds a short note to the context so
-Claude can tell Amar what was or wasn't recorded.
+Claude can tell the owner what was or wasn't recorded.
 """
 from __future__ import annotations
 
@@ -29,6 +29,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import lint_content  # noqa: E402
 import wf_state  # noqa: E402
 
+RULE_LINE = re.compile(r"^\s*/?rule\s+(dates|quantities|banned_phrases|em_dash|replace_people)\s+(on|off)\s*\.?\s*$",
+                       re.I | re.M)
+GATE_LINE = re.compile(r"^\s*/?gate\s+(plan|learnings|text)\s+(on|off)\s*\.?\s*$", re.I | re.M)
+HASHTAG_LINE = re.compile(r"^\s*/?hashtags\s+(\d{1,2})\s+(\d{1,2})\s*\.?\s*$", re.I | re.M)
 LINE = re.compile(r"^\s*/?(approve|revoke)\s+(plan\s+)?([A-Za-z0-9._-]+)\s*\.?\s*$", re.I | re.M)
 
 
@@ -66,7 +70,7 @@ def approve_item(root: pathlib.Path, item_id: str, session: str) -> str:
     meta["status"] = "approved"
     meta["approved_sha"] = hashes["full_sha"][:16]
     wf_state.write_item(path, meta, body)
-    note = f"Recorded Amar's approval of {path.stem} (text hash {hashes['post_sha'][:12]})."
+    note = f"Recorded {wf_state.owner_name(root)}'s approval of {path.stem} (text hash {hashes['post_sha'][:12]})."
     if report["allowed"]:
         note += " Words allowed past the date and quantity check: " + ", ".join(report["allowed"]) + "."
     return note
@@ -86,7 +90,7 @@ def approve_plan(root: pathlib.Path, week: str, session: str) -> str:
             meta["status"] = "plan-approved"
             wf_state.write_item(path, meta, body)
             moved.append(path.stem)
-    return f"Recorded Amar's approval of the plan for {week}. Ready to draft: {', '.join(moved) or 'none'}."
+    return f"Recorded {wf_state.owner_name(root)}'s approval of the plan for {week}. Ready to draft: {', '.join(moved) or 'none'}."
 
 
 def revoke(root: pathlib.Path, target: str, is_plan: bool, session: str) -> str:
@@ -99,7 +103,40 @@ def revoke(root: pathlib.Path, target: str, is_plan: bool, session: str) -> str:
             if meta.get("status") == "approved":
                 meta["status"] = "reviewed"
                 wf_state.write_item(path, meta, body)
-    return f"Recorded Amar's withdrawal of {item_id}."
+    return f"Recorded {wf_state.owner_name(root)}'s withdrawal of {item_id}."
+
+
+def config_changes(root: pathlib.Path, prompt: str, session: str) -> list[str]:
+    """Rule and gate switches, typed by the owner. Agents can't make these."""
+    notes = []
+    found = RULE_LINE.findall(prompt) + [("gate:" + g, v) for g, v in GATE_LINE.findall(prompt)] + \
+        [("hashtags", f"{lo} {hi}") for lo, hi in HASHTAG_LINE.findall(prompt)]
+    if not found:
+        return notes
+    profile = wf_state.load_profile(root)
+    for name, value in found:
+        name = name.lower()
+        if name == "gate:text":
+            notes.append("NOT changed: the text gate can't be switched off. Nothing is published "
+                         "without approval of the exact text.")
+            continue
+        if name.startswith("gate:"):
+            profile["workflow"]["gates"][name[5:]] = value.lower() == "on"
+            notes.append(f"{name[5:]} gate is now {value.lower()}.")
+        elif name == "hashtags":
+            lo, hi = (int(x) for x in value.split())
+            if lo > hi:
+                notes.append("NOT changed: the hashtag minimum is above the maximum.")
+                continue
+            profile["rules"]["hashtags"] = {"min": lo, "max": hi}
+            notes.append(f"Hashtag range is now {lo} to {hi}.")
+        else:
+            profile["rules"][name] = value.lower() == "on"
+            notes.append(f"Rule check '{name}' is now {value.lower()}.")
+        wf_state.append_approval(root, {"action": "config", "id": name, "value": value.lower(),
+                                        "session": session})
+    wf_state.save_profile(root, profile)
+    return notes
 
 
 def main() -> int:
@@ -109,11 +146,11 @@ def main() -> int:
         return 0
     prompt = event.get("prompt") or ""
     matches = LINE.findall(prompt)
-    if not matches:
-        return 0
     root = wf_state.state_dir(event.get("cwd"))
     session = event.get("session_id", "")
-    notes = []
+    notes = config_changes(root, prompt, session) if root.is_dir() else []
+    if not matches and not notes:
+        return 0
     for verb, plan_word, target in matches:
         if verb.lower() == "revoke":
             notes.append(revoke(root, target, bool(plan_word), session))

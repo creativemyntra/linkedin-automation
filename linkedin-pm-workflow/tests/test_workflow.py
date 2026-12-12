@@ -214,7 +214,7 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(decision, "deny")
         self.assertIn("No active approval", reason)
 
-        self.assertIn("Recorded Amar's approval", self.prompt(f"approve {item}"))
+        self.assertIn("Recorded the owner's approval", self.prompt(f"approve {item}"))
         self.assertEqual(self.guard("mcp__claude_ai_Publora__create_post", schedule)[0], "allow")
 
         edited = {**schedule, "content": CLEAN_POST.replace("drift", "wander")}
@@ -302,11 +302,90 @@ class WorkflowTest(unittest.TestCase):
         self.assertIn("approve <ITEM-ID>", pack)
         self.assertIn("Which part of your PM week", pack)
         summary = self.cli("summary").stdout
-        self.assertIn("Gate B waiting on Amar", summary)
+        self.assertIn("Gate B waiting on the owner", summary)
 
     def test_manual_channel_for_polls(self):
         item = self.new_item(type_="poll", slot="poll")
         self.assertIn("channel: manual", self.item_path(item).read_text(encoding="utf-8"))
+
+
+    # ---------------------------------------------------------- setup, settings, memory
+    def wizard(self, *args):
+        return run("setup_wizard.py", *args, env=self.env)
+
+    def test_setup_wizard_with_sample_answers_passes_doctor(self):
+        self.assertEqual(self.wizard("profile", "--owner", "Test Owner", "--timezone", "UTC",
+                                     "--linkedin-url", "https://www.linkedin.com/in/test-owner").returncode, 0)
+        self.assertNotEqual(self.wizard("profile", "--owner", "X", "--linkedin-url", "https://evil.example/x").returncode, 0)
+        self.assertEqual(self.wizard("connectors", "--scheduler", "none", "--scraper", "none").returncode, 0)
+        self.assertEqual(self.wizard("names", "--add", "SampleClient").returncode, 0)
+        self.assertEqual(self.wizard("pillars", "--focus", "AI for PMs", "--pillar", "ai-for-pm",
+                                     "--pillar", "workflow-automation").returncode, 0)
+        self.assertEqual(self.wizard("workflow", "--posts-per-week", "3", "--days", "Tue,Wed,Thu",
+                                     "--times", "08:30", "--channel", "manual").returncode, 0)
+        self.assertNotEqual(self.wizard("workflow", "--posts-per-week", "3", "--days", "Funday",
+                                        "--times", "08:30", "--channel", "manual").returncode, 0)
+        self.assertEqual(self.wizard("routines", "--none").returncode, 0)
+        for section in ("voice", "story"):
+            self.assertEqual(self.wizard("mark", section).returncode, 0)
+        doctor = self.wizard("doctor")
+        self.assertEqual(doctor.returncode, 0, doctor.stdout + doctor.stderr)
+        profile = json.loads((self.root / "profile.json").read_text(encoding="utf-8"))
+        self.assertEqual(profile["owner_name"], "Test Owner")
+        self.assertEqual(profile["workflow"]["publish_channel"], "manual")
+        self.assertTrue(all(profile["rules"][k] for k in ("dates", "quantities")))
+        self.assertIn("SampleClient", (self.root / "denylist.txt").read_text(encoding="utf-8"))
+        self.assertIn("Recorded Test Owner's approval", self.prompt(f"approve {self.to_reviewed()}"))
+        status = self.wizard("status").stdout
+        self.assertIn("health", status)
+
+    def test_typed_settings_change_rules_but_never_the_text_gate(self):
+        self.assertEqual(run("lint_content.py", "--text", "Last week the board asked.", env=self.env).returncode, 1)
+        self.assertIn("dates", self.prompt("rule dates off"))
+        self.assertEqual(run("lint_content.py", "--text", "Last week the board asked.", env=self.env).returncode, 0)
+        reply = self.prompt("gate text off")
+        self.assertIn("can't", reply.lower())
+        profile = json.loads((self.root / "profile.json").read_text(encoding="utf-8"))
+        self.assertTrue(profile["workflow"]["gates"]["text"])
+        self.assertFalse(profile["rules"]["dates"])
+        self.prompt("hashtags 1 3")
+        self.assertEqual(json.loads((self.root / "profile.json").read_text(encoding="utf-8"))["rules"]["hashtags"],
+                         {"min": 1, "max": 3})
+        # the denylist stays on whatever the switches say
+        self.assertEqual(run("lint_content.py", "--text", "At ExampleCorp we tried it.", env=self.env).returncode, 1)
+
+    def test_plan_gate_off_lets_drafting_start(self):
+        item = self.new_item()
+        self.write_plan()
+        self.assertNotEqual(self.cli("set-status", item, "plan-approved").returncode, 0)
+        self.prompt("gate plan off")
+        self.assertEqual(self.cli("set-status", item, "plan-approved").returncode, 0)
+        self.fill(item)
+        self.assertEqual(self.cli("set-status", item, "drafted").returncode, 0)
+
+    def test_memory_digest_search_and_private_notes(self):
+        item = self.new_item()
+        out = run("memory_cli.py", "note", "Keep anchors on <private>secret plan</private> agent gates", env=self.env)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        digest = run("memory_cli.py", "inject", env=self.env).stdout
+        self.assertIn("Playbook problem", digest)
+        self.assertIn("agent gates", digest)
+        self.assertNotIn("secret plan", digest)
+        self.assertNotIn("secret plan", (self.root / "memory" / "notes.md").read_text(encoding="utf-8"))
+        self.assertIn(item, run("memory_cli.py", "search", "playbook", env=self.env).stdout)
+        hook = json.loads(run("memory_cli.py", "inject", "--hook", env=self.env).stdout)
+        self.assertEqual(hook["hookSpecificOutput"]["hookEventName"], "SessionStart")
+
+    def test_ledger_guard_allows_running_plugin_scripts(self):
+        cmd = f'python3 -I "{SCRIPTS / "setup_wizard.py"}" status'
+        out = run("guard_ledger.py", stdin={"tool_name": "Bash", "tool_input": {"command": cmd}}, env=self.env)
+        self.assertEqual(out.stdout.strip(), "")
+        cmd = f"echo x > {PLUGIN / 'config' / 'rules.json'}"
+        out = run("guard_ledger.py", stdin={"tool_name": "Bash", "tool_input": {"command": cmd}}, env=self.env)
+        self.assertIn("deny", out.stdout)
+        out = run("guard_ledger.py", stdin={"tool_name": "Write",
+                                            "tool_input": {"file_path": str(self.root / "profile.json")}}, env=self.env)
+        self.assertIn("deny", out.stdout)
 
 
 if __name__ == "__main__":

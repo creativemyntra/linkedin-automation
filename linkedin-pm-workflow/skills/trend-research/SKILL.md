@@ -1,6 +1,6 @@
 ---
 name: trend-research
-description: "Weekly trend scan for Amar's LinkedIn focus (AI for project managers, workflow automation for PMs): primary sources, scoring against his pillars, picking the week's anchor topic, and reverse-engineering high-performing posts for format only. Writes weeks/<monday>/research.md. Not for upcoming launches (use release-watch)."
+description: "Weekly trend scan for the owner's LinkedIn focus (by default AI for project managers and workflow automation for PMs): primary sources, scoring against their pillars, picking the week's anchor topic, and reverse-engineering high-performing posts for format only. Writes weeks/<monday>/research.md. Not for upcoming launches (use release-watch)."
 ---
 
 # Trend research
@@ -40,8 +40,8 @@ with a vendor name.
 | PM relevance | Does it change a PM's actual week (reporting, risk, planning, requirements, stakeholder updates, approvals)? |
 | Fresh | Is it from the current or previous week, or still the live discussion? |
 | Primary source | Is there an official page that says it? No primary source, no anchor. |
-| Amar's angle | Can a delivery leader add a view that a tool reviewer couldn't (governance, approval points, what goes wrong in delivery)? |
-| New to his feed | Not covered in his recent posts or research files. |
+| Owner's angle | Can a delivery leader add a view that a tool reviewer couldn't (governance, approval points, what goes wrong in delivery)? |
+| New to their feed | Not covered in their recent posts or research files. |
 
 Score each 0 to 2; the highest total with a primary source becomes the
 anchor. A tie goes to the one with the clearer PM angle.

@@ -1,8 +1,11 @@
 {
-  "description": "Amar's LinkedIn workflow guards: approvals only from his typed message, nothing published without a hash-matched approval, every draft checked against his content rules.",
+  "description": "LinkedIn PM workflow guards: approvals and settings change only from the owner's typed message, nothing is published without a hash-matched approval, every draft is checked against the content rules, and a short workflow memory is loaded at session start.",
   "hooks": {
     "SessionStart": [
-      {"hooks": [{"type": "command", "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/state_cli.py\" summary", "timeout": 20}]}
+      {"hooks": [
+        {"type": "command", "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/state_cli.py\" summary", "timeout": 20},
+        {"type": "command", "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/memory_cli.py\" inject --hook", "timeout": 20}
+      ]}
     ],
     "UserPromptSubmit": [
       {"hooks": [{"type": "command", "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/record_approval.py\"", "timeout": 20}]}
@@ -16,6 +19,9 @@
     "PostToolUse": [
       {"matcher": "Write|Edit|MultiEdit",
        "hooks": [{"type": "command", "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/lint_hook.py\"", "timeout": 20}]}
+    ],
+    "Stop": [
+      {"hooks": [{"type": "command", "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/memory_cli.py\" build --quiet", "timeout": 20}]}
     ]
   }
 }

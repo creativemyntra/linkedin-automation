@@ -1,6 +1,6 @@
 ---
 name: poll-builder
-description: "Write a LinkedIn poll for Amar: intro post, question and options that respect his rules, and a follow-up post planned from the result. Polls go out by hand (Publora can't post polls). Not for normal text posts (use linkedin-post-writer)."
+description: "Write a LinkedIn poll for the owner: intro post, question and options that respect their rules, and a follow-up post planned from the result. Polls go out by hand (Publora can't post polls). Not for normal text posts (use linkedin-post-writer)."
 ---
 
 # Poll builder
@@ -14,7 +14,7 @@ Read `pm-content-rules` and the item file. The poll must sit in a lead pillar.
 
 ## Shape
 
-- `## Post`: a short intro in his voice that says why the question matters
+- `## Post`: a short intro in their voice that says why the question matters
   to delivery, ending with "Vote, then tell me in the comments why."
 - `## Poll question`: one plain question about the reader's own practice,
   140 characters at most.
@@ -28,8 +28,8 @@ your team's AI output get checked before a stakeholder sees it?"
 
 ## Publishing and follow-up
 
-- `channel: manual`. After approval the publisher gives Amar the exact text
+- `channel: manual`. After approval the publisher gives the owner the exact text
   to paste into LinkedIn's poll composer.
 - Add a `## Notes` line with the follow-up idea: what each likely result
-  would let him say next. The reach analyst records the result in words
+  would let them say next. The reach analyst records the result in words
   ("most voters picked the review step"), never as percentages in a post.
