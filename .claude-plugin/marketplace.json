@@ -5,20 +5,20 @@
     "url": "https://github.com/creativemyntra"
   },
   "metadata": {
-    "description": "LinkedIn plugins for Claude Code: the LinkedIn PM Workflow plugin (stage agents, approval hooks, setup wizard, workflow memory) by Amar Singh, and the linkedin-skills bundle by Serge Bulaev that it builds on.",
+    "description": "LinkedIn plugins for Claude Code: the LinkedIn Content Workflow plugin (stage agents, approval hooks, setup wizard, workflow memory) by Amar Singh, and the linkedin-skills bundle by Serge Bulaev that it builds on.",
     "version": "0.2.0"
   },
   "plugins": [
     {
-      "name": "linkedin-pm-workflow",
-      "source": "./linkedin-pm-workflow",
-      "description": "A LinkedIn content workflow for AI-for-PM and PM workflow automation writers: one agent per stage, a /setup wizard, a small workflow memory, and hooks that enforce your content rules and your typed approval before anything is scheduled.",
+      "name": "linkedin-content-workflow",
+      "source": "./linkedin-content-workflow",
+      "description": "A LinkedIn content workflow for any professional: one agent per stage, a /setup wizard, a small workflow memory, and hooks that enforce your content rules and your typed approval before anything is scheduled.",
       "version": "0.2.0",
       "author": {
         "name": "Amar Singh",
         "url": "https://github.com/creativemyntra"
       },
-      "homepage": "https://github.com/creativemyntra/linkedin-automation/tree/master/linkedin-pm-workflow",
+      "homepage": "https://github.com/creativemyntra/linkedin-automation/tree/master/linkedin-content-workflow",
       "repository": "https://github.com/creativemyntra/linkedin-automation",
       "license": "MIT",
       "keywords": [
