@@ -1,0 +1,10 @@
+{"slug":"2026-12-12-verification-explainer",
+ "series":{"header_left":"DELIVERY NOTES","header_right":"AI VERIFICATION","footer_left":"AMAR NATH SINGH","footer_right":"VERIFICATION CHECKLIST"},
+ "pages":[{"layout":"steps","kicker":"Before you forward it",
+   "headline":"Check AI output like a *reviewer*",
+   "steps":[["source","Trace the sources","Every fact links to something you can open."],
+            ["assumption","Mark the assumptions","Confirm them with the requirement owner."],
+            ["missing","Find what is missing","Edge cases and the unwritten constraint."],
+            ["risk","Second look at risk","Security or compliance gets another reviewer."],
+            ["signoff","One named approver","The approval is recorded."]],
+   "closing":"Review and sign-off still decide trust.","stamp":["SIGNED","OFF"]}]}

@@ -1,0 +1,40 @@
+{
+ "concept": "gates",
+ "header_left": "DELIVERY NOTES",
+ "header_right": "AI VERIFICATION",
+ "kicker": "BEFORE IT REACHES A CLIENT",
+ "headline": "Every AI draft\npasses *five gates*",
+ "headline_size": 88,
+ "start_label": "AI DRAFT",
+ "start_note": "Looks finished. Not yet trusted.",
+ "steps": [
+  {
+   "icon": "source",
+   "label": "Sources",
+   "note": "Every fact traces back"
+  },
+  {
+   "icon": "question",
+   "label": "Assumptions",
+   "note": "Checked with the owner"
+  },
+  {
+   "icon": "gaps",
+   "label": "Gaps",
+   "note": "Edge cases, unwritten rules"
+  },
+  {
+   "icon": "shield",
+   "label": "Risk",
+   "note": "A second reviewer"
+  },
+  {
+   "icon": "sign",
+   "label": "Sign-off",
+   "note": "One named approver"
+  }
+ ],
+ "end_label": "Ready for the client",
+ "footer_left": "AMAR NATH SINGH",
+ "footer_right": "VERIFICATION CHECKLIST"
+}

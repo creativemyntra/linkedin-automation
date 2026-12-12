@@ -1,0 +1,42 @@
+{
+ "concept": "markup",
+ "header_left": "DELIVERY NOTES",
+ "header_right": "AI VERIFICATION",
+ "kicker": "A REVIEWER'S MARKUP",
+ "headline": "Check the AI draft\n*before* it goes out",
+ "headline_size": 88,
+ "start_label": "AI DRAFT",
+ "steps": [
+  {
+   "icon": "source",
+   "label": "Sources",
+   "note": "Every fact traced"
+  },
+  {
+   "icon": "question",
+   "label": "Assumptions",
+   "note": "Checked with owner"
+  },
+  {
+   "icon": "gaps",
+   "label": "Gaps",
+   "note": "Edge cases covered"
+  },
+  {
+   "icon": "shield",
+   "label": "Risk",
+   "note": "Second reviewer"
+  },
+  {
+   "icon": "sign",
+   "label": "Sign-off",
+   "note": "One named approver"
+  }
+ ],
+ "stamp": [
+  "SIGNED",
+  "OFF"
+ ],
+ "footer_left": "AMAR NATH SINGH",
+ "footer_right": "VERIFICATION CHECKLIST"
+}

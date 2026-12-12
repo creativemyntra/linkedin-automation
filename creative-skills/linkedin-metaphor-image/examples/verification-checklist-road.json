@@ -1,0 +1,6 @@
+{"slug":"2026-12-12-verification-road",
+ "series":{"header_left":"DELIVERY NOTES","header_right":"AI VERIFICATION","footer_left":"AMAR NATH SINGH","footer_right":"VERIFICATION CHECKLIST"},
+ "pages":[{"layout":"metaphor","kicker":"Before it reaches a client",
+   "headline":"Every AI output takes this *road* first",
+   "scene":{"type":"road","steps":[["source","Trace the sources"],["assumption","Mark the assumptions"],["missing","Find what is missing"],["risk","Second look at risk"],["signoff","One named approver"]]},
+   "takeaway":"Start with the output your team forwards without reading."}]}

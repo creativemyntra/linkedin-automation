@@ -1,0 +1,17 @@
+{"slug":"2026-12-12-verification-ebook",
+ "series":{"footer_left":"AMAR NATH SINGH"},
+ "pages":[
+  {"layout":"ebook_cover","series":"A FIELD GUIDE","edition":"DELIVERY NOTES","title":"Signed off: checking *AI output* before it ships",
+   "subtitle":"A practical review routine for delivery teams that forward AI work to clients and leaders.",
+   "illustration":["stack","magnifier","signoff"],"tag":"AI VERIFICATION"},
+  {"layout":"ebook_toc","title":"Inside this *guide*","entries":[
+    ["source","Trace the sources","Make every fact something a reader can open."],
+    ["assumption","Mark the assumptions","Find what the output took for granted."],
+    ["missing","Find what is missing","Edge cases, dependencies, unwritten constraints."],
+    ["risk","Second look at risk","When security and compliance need another reviewer."],
+    ["signoff","One named approver","Why one recorded approval beats a group nod."]]},
+  {"layout":"ebook_chapter","part":"Part one","running":"Trace the sources","icon":"source","title":"What is it *based on?*",
+   "paragraphs":["AI output rarely looks unsure. A summary that invents a reference reads exactly like one that quotes a real document, so the reader cannot tell them apart by tone.",
+                 "The fix is a habit, not a tool: before an output leaves the team, every fact and every reference should point to a source that someone else can open and read for themselves."],
+   "callout":{"icon":"checklist","label":"TRY THIS","text":"Open a few references from the output at random. If any of them cannot be found, send the whole output back."},
+   "pull_quote":"Polished is not the same as correct."}]}
