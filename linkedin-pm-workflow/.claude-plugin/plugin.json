@@ -1,0 +1,8 @@
+{
+  "name": "linkedin-pm-workflow",
+  "description": "Amar's LinkedIn content workflow for AI-for-PM and PM workflow automation posts: trend scout, release watcher, strategist, writers, visual designer, compliance reviewer, publisher and reach analyst agents, with hooks that enforce his content rules and his approval before anything goes live.",
+  "version": "0.1.0",
+  "author": {"name": "Amar"},
+  "license": "MIT",
+  "keywords": ["linkedin", "workflow", "agents", "hooks", "project-management"]
+}

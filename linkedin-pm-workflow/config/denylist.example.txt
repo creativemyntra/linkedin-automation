@@ -1,0 +1,9 @@
+# Copy to <state folder>/denylist.txt (gitignored) and fill it in.
+# One name per line, matched as a whole word, case-insensitive.
+# Put here: employer names, client names, product names of employer or client,
+# team member names, and the names of your own builds (posts describe builds,
+# they never name them).
+# Example lines (de-identified):
+Example Employer Ltd
+ExampleClient
+ProjectCodename
