@@ -1,0 +1,48 @@
+{
+ "slug": "verification-checklist-compare",
+ "series": {
+  "header_left": "DELIVERY NOTES",
+  "header_right": "AI VERIFICATION",
+  "footer_right": "VERIFICATION CHECKLIST"
+ },
+ "pages": [
+  {
+   "layout": "flow",
+   "kicker": "Same output, different routes",
+   "headline": "Forwarded as is, or *checked first*",
+   "scene": {
+    "type": "compare",
+    "left_title": "FORWARDED AS IS",
+    "right_title": "CHECKED FIRST",
+    "left": [
+     [
+      "ai_output",
+      "Summary drafted"
+     ],
+     [
+      "chat",
+      "Forwarded on trust"
+     ],
+     [
+      "client",
+      "Client finds the gap"
+     ]
+    ],
+    "right": [
+     [
+      "ai_output",
+      "Summary drafted"
+     ],
+     [
+      "magnifier",
+      "Sources and gaps checked"
+     ],
+     [
+      "signoff",
+      "One named approver"
+     ]
+    ]
+   }
+  }
+ ]
+}
