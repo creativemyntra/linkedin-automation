@@ -29,3 +29,6 @@ linkedin-memory/
 
 # local archives
 *.zip
+
+# LinkedIn workflow state (personal data)
+linkedin-state/
