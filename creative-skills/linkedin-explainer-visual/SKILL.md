@@ -12,6 +12,13 @@ An infographic that teaches the post's list or process at a glance. Each point g
 - Read the approved post and list its points. Three to five points fit one image. More than five: use `linkedin-carousel-builder`.
 - Read `../linkedin-visual-engine/references/quality-bar.md` and `references/spec-format.md` there.
 
+## Content rules
+
+- No specific month, weekday, date, year or quantity anywhere on the asset: no digits, no number words such as two or five, no percentages, no page numbers. `qa.py` fails the render if it finds one. (Amar's rule, 12 Dec 2026.)
+- No company, client or product names; describe builds, don't name them.
+- Content focus: examples and sample topics come from AI for project managers and workflow automation for PMs.
+- Nothing is posted or scheduled without Amar's approval.
+
 ## Pick the form
 
 | Post shape | Layout | Notes |

@@ -110,6 +110,8 @@ Craft:
 
 Brand and content:
 - Words match the approved post; no new claims, no figures, no statistics, no company, client or product names.
+- No specific month, weekday, date, year or quantity on the asset: no digits, no number words such as two or five, no counts such as "five gates", no percentages, no page numbers (Amar's rule, 12 Dec 2026).
+- Content focus: AI for project managers and workflow automation for PMs.
 - Someone who only sees the image gets the post's one idea.
 - Delivery-leader tone: calm and precise, not hype.
 
@@ -124,6 +126,7 @@ Brand and content:
 - Text that repeats the post word for word as a wall.
 - A card that is mostly sentences with no picture doing the explaining (fails the first-glance test).
 - Accent colour sprinkled on several elements.
+- Any month, date or quantity on the asset.
 - Could be posted by any AI influencer without change. If yes, it is generic.
 
 ## Running from a scheduled routine

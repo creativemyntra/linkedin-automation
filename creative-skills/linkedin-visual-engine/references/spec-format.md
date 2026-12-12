@@ -15,7 +15,8 @@ A spec is one JSON file. `render.py` turns it into PNG pages, a PDF when there i
 Text rules for every field:
 - Wrap one phrase in `*asterisks*` to set it in Instrument Serif Italic. One phrase per headline at most.
 - Use `\n` only to force a headline break; the engine already balances lines and avoids a single word alone on the last line.
-- No figures, statistics, company, client or product names. Words come from the approved post.
+- No month, weekday, date, year, digit or quantity word anywhere. No company, client or product names. Words come from the approved post.
+- `allow_words` (top level, optional): a list of words the no-numbers check should let through. Use it only when Amar has approved the wording.
 
 ## Single post image layouts (1080 x 1350)
 

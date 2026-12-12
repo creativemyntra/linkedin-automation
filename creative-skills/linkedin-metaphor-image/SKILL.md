@@ -13,6 +13,13 @@ One image, one idea, read in about two seconds. The picture does the explaining;
 - Read `../linkedin-visual-engine/references/quality-bar.md`.
 - Layout and scene keys are in `../linkedin-visual-engine/references/spec-format.md`.
 
+## Content rules
+
+- No specific month, weekday, date, year or quantity anywhere on the asset: no digits, no number words such as two or five, no percentages, no page numbers. `qa.py` fails the render if it finds one. (Amar's rule, 12 Dec 2026.)
+- No company, client or product names; describe builds, don't name them.
+- Content focus: examples and sample topics come from AI for project managers and workflow automation for PMs.
+- Nothing is posted or scheduled without Amar's approval.
+
 ## Pick the metaphor
 
 | The post is about | Scene | Picture |

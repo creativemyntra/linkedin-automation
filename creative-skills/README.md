@@ -23,7 +23,13 @@ This writes each page as a PNG, a PDF, a 360 px glance sheet and a QA report. Th
 
 ## Quality bar
 
-`linkedin-visual-engine/references/quality-bar.md` holds the first-glance test, the automated limits, the anti-generic checklist and the content rules (no numbers, no company or client names, nothing posted or scheduled without Amar's approval).
+`linkedin-visual-engine/references/quality-bar.md` holds the first-glance test, the automated limits, the anti-generic checklist and the content rules:
+
+- Never a specific month, date or any quantity on an asset. The renderer fails a page that has one.
+- No company or client names; builds described, not named.
+- Nothing posted or scheduled without Amar's approval.
+
+Content focus: AI for project managers and workflow automation for PMs.
 
 ## Samples
 

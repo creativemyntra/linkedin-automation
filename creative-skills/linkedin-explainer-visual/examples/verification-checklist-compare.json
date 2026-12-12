@@ -8,7 +8,7 @@
  "pages": [
   {
    "layout": "flow",
-   "kicker": "Same output, two routes",
+   "kicker": "Same output, different routes",
    "headline": "Forwarded as is, or *checked first*",
    "scene": {
     "type": "compare",

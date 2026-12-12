@@ -69,4 +69,6 @@ Type: Instrument Serif for headlines (one italic phrase), Inter for labels and b
 ## Limits
 
 - Nothing is posted or scheduled from this skill.
-- Words come from the approved post: no numbers, no company or client names, builds described not named.
+- Words come from the approved post: no company or client names, builds described not named.
+- No specific month, weekday, date, year or quantity anywhere on the asset: no digits, no number words such as two or five, no percentages, no page numbers. `qa.py` fails the render if it finds one. (Amar's rule, 12 Dec 2026.)
+- Content focus: examples and sample topics come from AI for project managers and workflow automation for PMs.

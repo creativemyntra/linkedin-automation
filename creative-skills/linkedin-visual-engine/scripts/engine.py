@@ -274,7 +274,9 @@ def chrome(p, left="DELIVERY NOTES", right="", footer_left="AMAR NATH SINGH", fo
     p.line(M, 100, p.w - M, 100, c["INK"], 2)
     p.line(M, p.h - 96, p.w - M, p.h - 96, c["INK"], 2)
     p.text(M, p.h - 76, footer_left, "mono", 20, c["INK"], kind="meta", tracking=3)
-    fr = footer_right if page_no is None else f"{footer_right}  {page_no}".strip()
+    # page_no is accepted but not drawn: no numbers on any asset (Amar's rule, 12 Dec 2026).
+    # Progress dots on carousel pages show position instead.
+    fr = footer_right
     if fr:
         p.text(p.w - M, p.h - 76, fr, "mono", 20, c["GRAPHITE"], kind="meta", anchor="ra", tracking=3)
 

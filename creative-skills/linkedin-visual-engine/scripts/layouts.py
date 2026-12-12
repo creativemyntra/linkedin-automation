@@ -292,8 +292,9 @@ def ebook_chapter(spec, pg, n=None):
         p.para(m + 40, y, pg["pull_quote"], body_w - 40, "display_i", 56, p.c["INK"], kind="body", leading=1.08)
     p.line(m, EH - 120, EW - m, EH - 120, p.c["INK"], 2)
     p.text(m, EH - 96, _series(spec, "footer_left", "AMAR NATH SINGH"), "mono", 22, p.c["INK"], kind="meta", tracking=4)
-    if n:
-        p.text(EW - m, EH - 96, str(n), "mono", 22, p.c["GRAPHITE"], kind="meta", anchor="ra", tracking=4)
+    if _series(spec, "footer_right"):  # no page numbers: Amar's no-numbers rule
+        p.text(EW - m, EH - 96, _series(spec, "footer_right"), "mono", 22, p.c["GRAPHITE"], kind="meta",
+               anchor="ra", tracking=4, upper=True)
     return p
 
 

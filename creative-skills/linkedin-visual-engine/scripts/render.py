@@ -45,7 +45,7 @@ def main():
         path = os.path.join(out, f"{slug}-p{i:02d}.png" if len(pages) > 1 else f"{slug}.png")
         img.save(path, optimize=True)
         images.append(img)
-        results.append(qa.check(page.manifest))
+        results.append(qa.check(page.manifest, tuple(w.lower() for w in spec.get("allow_words", []))))
     if len(images) > 1:
         pdf = os.path.join(out, f"{slug}.pdf")
         images[0].save(pdf, save_all=True, append_images=images[1:], resolution=144)

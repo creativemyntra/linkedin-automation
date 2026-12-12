@@ -8,12 +8,15 @@ Automated checks (per page, from the manifest the layouts write):
   size        no text under 20 px on a 1080 canvas; body copy 28 px or more
   contrast    4.5:1 for text under 40 px, 3:1 for larger text (WCAG AA)
   signal      the vermilion Signal used on at most one element
+  no numbers  no month or weekday names, dates, years, digits or quantity words in any text on
+              the asset, header, footer and stamp included (Amar's rule, 12 Dec 2026)
 
 The human half of the test is in the SKILL.md files: look at the 360 px thumbnail and say
 the one idea in a sentence. qa.py writes that thumbnail and a contact sheet for it.
 """
 import json
 import os
+import re
 import sys
 
 from PIL import Image, ImageDraw
@@ -21,7 +24,39 @@ from PIL import Image, ImageDraw
 LIMITS = {"single": (10, 35), "explainer": (12, 60), "carousel": (10, 40), "ebook_cover": (12, 25), "ebook": (14, 10_000)}
 
 
-def check(manifest):
+MONTHS = ("january february march april june july august september october november december "
+          "jan feb mar apr jun jul aug sep sept oct nov dec").split()
+WEEKDAYS = "monday tuesday wednesday thursday friday saturday sunday".split()
+QUANTITY_WORDS = ("two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+                  "sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety "
+                  "hundred hundreds thousand thousands million millions billion billions dozen dozens "
+                  "percent per-cent half twice double triple tenfold").split()
+# "one" and ordinals ("first", "a second look") are allowed: they name a role or an order, not a
+# measured quantity. A spec can allow another word with "allow_words": ["word"]; use it rarely.
+
+
+def number_issues(text, allow=()):
+    """Return the month, weekday, date, digit and quantity words found in one text."""
+    found = []
+    if re.search(r"\d", text):
+        found.append("digits")
+    if re.search(r"[%$€£₹]", text):
+        found.append("number symbol")
+    words = re.findall(r"[A-Za-z][A-Za-z'-]*", text)
+    for w in words:
+        lw = w.lower()
+        if lw in allow:
+            continue
+        if lw in MONTHS or lw in WEEKDAYS:
+            found.append(f"date word '{w}'")
+        elif w == "May":
+            found.append("date word 'May'")
+        elif lw in QUANTITY_WORDS:
+            found.append(f"quantity word '{w}'")
+    return found
+
+
+def check(manifest, allow=()):
     kind = manifest.get("kind") or "single"
     head_max, words_max = LIMITS.get(kind, (10, 40))
     issues = []
@@ -48,6 +83,9 @@ def check(manifest):
         need = 3.0 if t["size"] >= 40 else 4.5
         if t["contrast"] < need:
             issues.append(f"contrast {t['contrast']}:1 under {need}:1 for '{t['text'][:30]}'")
+    for t in texts:
+        for hit in number_issues(t["text"], allow):
+            issues.append(f"no numbers rule: {hit} in '{t['text'][:40]}'")
     if manifest["signal_uses"] > 1:
         issues.append(f"Signal colour used on {manifest['signal_uses']} elements (max 1)")
     return {"page": manifest["name"], "kind": kind, "words": words, "pictures": manifest["pictures"],

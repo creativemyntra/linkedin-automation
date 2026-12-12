@@ -22,6 +22,7 @@ Open the `-sheet.png` contact sheet, where each page is 360 px wide, the size of
 | Size | No text under 20 px on a 1080 canvas; body text 28 px or more |
 | Contrast | WCAG AA: 4.5:1 under 40 px, 3:1 at 40 px and above |
 | Signal | The vermilion accent on one element at most |
+| No numbers | No month or weekday names, dates, years, digits, number symbols or quantity words (two, five, dozen, percent, half and so on) in any text, header, footer and stamp included. "One" and ordinals such as "first" are allowed because they name a role or an order |
 
 `render.py` exits with code 1 and prints the issue when a check fails. Fix the spec (cut words, split the page) and render again.
 
@@ -35,12 +36,14 @@ Open the `-sheet.png` contact sheet, where each page is 360 px wide, the size of
 - Emoji, clip-art arrows, drop shadows, bevels, glass effects.
 - The post repeated word for word as a wall of text.
 - Accent colour sprinkled on several elements.
+- Any month, weekday, date, year, count or other quantity on the asset, including page numbers.
 - Could be posted by any AI influencer unchanged.
 
 ## 4. Content rules (Amar's channel rules)
 
 - Words match the approved post. No new claims.
-- No numbers or statistics in posts and visuals. Gate counts and page numbers in the footer are layout, not claims.
+- Never put a specific month, date or any quantity in posts or visuals. That covers figures, statistics, years, weekdays, counts such as "five checks", percentages and page numbers. Write "the checks", not "five checks". Carousels show position with progress dots, not page numbers.
+- Content focus: AI for project managers and workflow automation for PMs. Examples come from that world, de-identified.
 - No company, client or product names. Describe a build; don't name it.
 - Delivery-leader tone: calm and precise, not hype.
 - Nothing is posted or scheduled from these skills. Every asset goes to Amar for approval first.
