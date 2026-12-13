@@ -1,9 +1,0 @@
-{"concept":"ledger","header_left":"DELIVERY NOTES","header_right":"AI VERIFICATION","kicker":"BEFORE IT REACHES A CLIENT",
- "headline":"Before you forward that *AI output*",
- "rows":[["Based on what?","Every fact traces to a source."],
-         ["Assumed what?","Marked and checked with the owner."],
-         ["Missing what?","Edge cases, unwritten constraints."],
-         ["Risky where?","Compliance gets a second reviewer."],
-         ["Signed by whom?","One named approver, on record."]],
- "closing":"Review and sign-off still decide trust.",
- "stamp":["SIGNED","OFF"],"footer_left":"AMAR NATH SINGH","footer_right":"VERIFICATION CHECKLIST"}
