@@ -13,6 +13,12 @@ Recognised lines (anywhere in the prompt, one per line, case-insensitive):
     approve brand <GUIDE-ID>   the brand guide from brand_kit.py propose: the kit
                                becomes brand.json and the owner's design skill is written
     revoke brand <GUIDE-ID>    withdraw it (the files stay until a new guide is approved)
+    approve images <REQ-ID>    a picture request from images.py request: up to its count
+                               of pictures may be made with the image tool picked at setup
+    revoke images <REQ-ID>     withdraw it (pictures not yet made are no longer allowed)
+    approve design-skill <ID>  a design skill staged by design_import.py stage: the
+                               visual designer reads it from then on
+    revoke design-skill <ID>   take it out of use (kept in brand/versions/)
 
 An item approval is recorded only when the item exists, its compliance review
 passed on the current text, and the rule check passes now. The hash of the
@@ -30,6 +36,8 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import brand_kit  # noqa: E402
+import design_import  # noqa: E402
+import images  # noqa: E402
 import lint_content  # noqa: E402
 import wf_state  # noqa: E402
 
@@ -37,7 +45,7 @@ RULE_LINE = re.compile(r"^\s*/?rule\s+(dates|quantities|banned_phrases|em_dash|r
                        re.I | re.M)
 GATE_LINE = re.compile(r"^\s*/?gate\s+(plan|draft|learnings|text)\s+(on|off)\s*\.?\s*$", re.I | re.M)
 HASHTAG_LINE = re.compile(r"^\s*/?hashtags\s+(\d{1,2})\s+(\d{1,2})\s*\.?\s*$", re.I | re.M)
-LINE = re.compile(r"^\s*/?(approve|revoke)\s+(plan\s+|drafts\s+|brand\s+)?([A-Za-z0-9._-]+)\s*\.?\s*$", re.I | re.M)
+LINE = re.compile(r"^\s*/?(approve|revoke)\s+(plan\s+|drafts\s+|brand\s+|images\s+|design-skill\s+)?([A-Za-z0-9._-]+)\s*\.?\s*$", re.I | re.M)
 
 
 def review_ok(root: pathlib.Path, path: pathlib.Path, item_id: str, full_sha: str) -> tuple[bool, str]:
@@ -173,9 +181,16 @@ def main() -> int:
     for verb, scope, target in matches:
         scope = scope.strip().lower()
         if verb.lower() == "revoke":
-            notes.append(revoke(root, target, scope == "plan", session, prefix=scope))
+            note = revoke(root, target, scope == "plan", session, prefix=scope)
+            if scope == "design-skill":
+                note += design_import.withdraw(root, target)
+            notes.append(note)
+        elif scope == "design-skill":
+            notes.append(design_import.apply(root, target, session))
         elif scope == "brand":
             notes.append(brand_kit.apply(root, target, session))
+        elif scope == "images":
+            notes.append(images.approve(root, target, session))
         elif scope == "drafts":
             notes.append(approve_drafts(root, target, session))
         elif scope == "plan":

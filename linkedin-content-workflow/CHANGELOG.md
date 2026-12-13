@@ -8,6 +8,18 @@ All notable changes to this plugin. The format follows
 
 ### Added
 
+- Your own design skill: `/setup` asks whether you already have one, and `scripts/design_import.py stage --from PATH` brings it in as text and pictures (scripts kept as text, never run), listing any lines that reach beyond design. `approve design-skill <ID>` puts it into use in `<state>/design-skill/imported/`, where the visual designer reads it; a new brand guide keeps it, and `revoke design-skill <ID>` takes it out.
+- Image tools and the picture guard: `/setup images` picks where pictures
+  come from (Canva or Figma when connected, an OpenAI-compatible image API
+  with your own key, or none for code scenes, the default) and saves what it
+  costs. `scripts/images.py` builds brand-styled prompts that ask for no
+  words, writes a picture request, and makes (API) or keeps (Canva, Figma)
+  pictures only after you type `approve images <REQ-ID>`; pictures are cached
+  and each gets a provenance line that the QA report carries. The new
+  `guard_images.py` hook counts each Canva or Figma generate call against an
+  approved request, blocks other image tools, direct image API calls and any
+  generation in scheduled runs, and fails closed. The API key is never stored,
+  only the name of its environment variable.
 - Visual engine v2: pages are built in layers (a code backdrop, an optional
   picture, code graphics, code text on top), so words are never AI-drawn. A
   page can take a `picture` file; the QA report logs its name, SHA-256 and
