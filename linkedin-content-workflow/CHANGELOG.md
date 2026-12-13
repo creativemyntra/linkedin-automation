@@ -8,6 +8,9 @@ All notable changes to this plugin. The format follows
 
 ### Added
 
+- `agent_hub` scene and `agent` icon for posts about AI agents: the agent at
+  the centre wired to the checks around it, with a glow and colour on a dark
+  page.
 - Your brand on every visual: `/setup brand` saves `brand.json` (colours,
   fonts, footer, header, stamp, a note on the look you like). Without it,
   visuals use a neutral preset: `clean`, `calm` or `bold`. The `calm`
@@ -81,6 +84,12 @@ All notable changes to this plugin. The format follows
 
 - Tests for the neutral defaults and a scan that fails if owner-specific
   wording ships in the plugin; the plugin tests now run in CI.
+
+### Fixed
+
+- `approve plan 2026-12-14.` with a full stop at the end is now recorded, and
+  `approve plan` with no week says the week is needed.
+- A one-line stamp too wide for its ring now splits onto two lines and fits.
 
 ## [0.2.0]
 

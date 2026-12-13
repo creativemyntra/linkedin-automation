@@ -8,6 +8,9 @@ brand fonts. Scenes are drawn for this repo; no third-party art.
   compare    two short lanes side by side: as is vs better (before / after, myth / fact)
   filter     many outputs pour in, a filter lets one checked item through (prioritise, review gate)
   strip      a compact left-to-right chain of icons with arrows (cover pages, summaries)
+  agent_hub  an AI agent at the centre, wired to the checks or tools around it, with a glow
+             and data moving along the links (agentic workflows, guardrails, orchestration).
+             Reads best on a dark page ("dark": true).
 """
 from engine import INK, GRAPHITE, SIGNAL, TINTS, PAPER, stamp
 from icons import icon, LIGHT
@@ -192,4 +195,80 @@ def strip(p, x, y, w, items, size=150, label_size=24, accent_last=False):
             _arrow(p, ix + size + 10, y + size / 2, ix + size + gap - 10, y + size / 2, INK, 4)
 
 
-SCENES = {"road": road, "inspect": inspect, "compare": compare, "filter": filter_scene, "strip": strip}
+def _vivid(hexcol, dark):
+    """On a dark page the pale brand tints wash out; lift their saturation so the links glow."""
+    if not dark:
+        return hexcol
+    import colorsys
+    r, g, b = (int(hexcol[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    h_, l, s = colorsys.rgb_to_hls(r, g, b)
+    r, g, b = colorsys.hls_to_rgb(h_, min(l, 0.68), max(s, 0.75))
+    return "#%02X%02X%02X" % (round(r * 255), round(g * 255), round(b * 255))
+
+
+def agent_hub(p, x, y, w, h, nodes, core=("agent", "AGENT"), stamp_text=None, label_size=26):
+    """nodes: list of (icon, label), 3 to 6, wired to the agent in the centre.
+
+    The ring of checks sits on an orbit; each link carries a small data packet in its own tint.
+    The stamp (the page's one signal element) sits at the bottom right, where the work goes live."""
+    import math
+    n = len(nodes)
+    cx, cy = x + w / 2, y + h / 2 + 12
+    R = min(w, h) / 2 - 112           # orbit radius for the check nodes; room above for the top label
+    dark = p.bg != PAPER
+    r_node, r_core = 54, 78
+    ink, hair, light = p.c["INK"], p.c["HAIR"], LIGHT
+    glow = _vivid(tint(1), dark)
+    # orbits and glow
+    p.add('<defs><radialGradient id="agentglow" cx="50%" cy="50%" r="50%">'
+          f'<stop offset="0%" stop-color="{glow}" stop-opacity="0.85"/>'
+          f'<stop offset="55%" stop-color="{glow}" stop-opacity="0.22"/>'
+          f'<stop offset="100%" stop-color="{glow}" stop-opacity="0"/></radialGradient></defs>'
+          f'<circle cx="{cx}" cy="{cy}" r="{R * 0.95:.1f}" fill="url(#agentglow)"/>'
+          f'<circle cx="{cx}" cy="{cy}" r="{R:.1f}" fill="none" stroke="{hair}" stroke-width="2" '
+          f'stroke-dasharray="3 10" stroke-linecap="round"/>'
+          f'<circle cx="{cx}" cy="{cy}" r="{R * 0.55:.1f}" fill="none" stroke="{hair}" stroke-width="1.5" '
+          f'stroke-dasharray="2 8" stroke-linecap="round"/>', picture=True)
+    # small tool dots on the inner orbit, between the links
+    for k in range(n):
+        a = -math.pi / 2 + (k + 0.5) * 2 * math.pi / n
+        px, py = cx + R * 0.55 * math.cos(a), cy + R * 0.55 * math.sin(a)
+        p.add(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="6" fill="{_vivid(tint(k + 2), dark)}"/>')
+    slots = []
+    for i, (ic, label) in enumerate(nodes):
+        a = -math.pi / 2 + i * 2 * math.pi / n
+        nx, ny = cx + R * math.cos(a), cy + R * math.sin(a)
+        col = _vivid(tint(i), dark)
+        # link with a data packet part way along
+        sx, sy = cx + r_core * math.cos(a), cy + r_core * math.sin(a)
+        ex, ey = nx - (r_node + 8) * math.cos(a), ny - (r_node + 8) * math.sin(a)
+        mx, my = sx + (ex - sx) * 0.55, sy + (ey - sy) * 0.55
+        p.add(f'<path d="M{sx:.1f} {sy:.1f}L{ex:.1f} {ey:.1f}" stroke="{col}" stroke-width="4" '
+              f'stroke-linecap="round" stroke-dasharray="1 11"/>'
+              f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="8" fill="{col}"/>'
+              f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="14" fill="none" stroke="{col}" stroke-width="2" '
+              f'stroke-opacity="0.5"/>')
+        # node with a halo in its tint
+        p.add(f'<circle cx="{nx:.1f}" cy="{ny:.1f}" r="{r_node + 10}" fill="none" stroke="{col}" '
+              f'stroke-width="3" stroke-opacity="0.7"/>'
+              f'<circle cx="{nx:.1f}" cy="{ny:.1f}" r="{r_node}" fill="{light}" stroke="{col}" stroke-width="3"/>')
+        p.place(icon(ic, INK, tint(i)), nx - 40, ny - 40, 80, 80, (64, 64))
+        below = ny >= cy - R * 0.3
+        ly = ny + r_node + 18 if below else ny - r_node - 18 - p.measure_para(label, 220, "sans_sb", label_size, 1.15)
+        p.para(nx - 110, ly, label, 220, "sans_sb", label_size, ink, kind="label", leading=1.15, align="center")
+        slots.append((nx, ny))
+    # the agent at the centre
+    cic, clab = core
+    p.add(f'<circle cx="{cx}" cy="{cy}" r="{r_core + 14}" fill="none" stroke="{glow}" stroke-width="3"/>'
+          f'<circle cx="{cx}" cy="{cy}" r="{r_core}" fill="{light}"/>', picture=True)
+    p.place(icon(cic, INK, tint(0)), cx - 62, cy - 66, 124, 124, (64, 64))
+    p.text(cx, cy + r_core + 24, clab, "mono", 22, ink, kind="meta", anchor="ma", tracking=4)
+    if stamp_text is not False:
+        st = stamp_text or (None, None)
+        if isinstance(st, str):
+            st = (st, None)
+        stamp(p, x + w - 78, y + h - 70, 74, *st)
+    return slots
+
+
+SCENES = {"road": road, "inspect": inspect, "compare": compare, "filter": filter_scene, "strip": strip, "agent_hub": agent_hub}

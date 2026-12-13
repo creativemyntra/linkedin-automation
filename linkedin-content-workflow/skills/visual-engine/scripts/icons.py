@@ -3,7 +3,8 @@
 Style: ink line drawing (round caps, 3 unit stroke on a 64 grid) sitting on a soft tint blob,
 like the spot illustrations in an editorial report. Every icon names one concrete object,
 so it reads in under a second. Deliberately absent: lightbulbs, rockets, gears, targets,
-robots, brains, circuit boards (see the anti-generic list).
+robots, brains, circuit boards (see the anti-generic list). An AI agent is drawn as a hub
+node with the tools it calls (`agent`), never as a robot or a face.
 
 icon(name, ink, tint, accent) returns SVG markup in a 64 x 64 viewBox.
 """
@@ -179,9 +180,21 @@ def report(ink, tint, accent):
             + _lines(ink, 20, 18, 1, 14))
 
 
+def agent(ink, tint, accent):
+    """An AI agent: a hub node that calls tools (three linked satellites), with a spark at its core."""
+    star = "M0-7C.7-2 2-.7 7 0C2 .7.7 2 0 7C-.7 2-2 .7-7 0C-2-.7-.7-2 0-7z"
+    sats = [(11, 14), (53, 14), (32, 58)]
+    links = "".join(f'<path d="M32 32L{x} {y}" {_s(ink, 2.6)}/>' for x, y in sats)
+    nodes = "".join(f'<circle cx="{x}" cy="{y}" r="5.5" fill="{LIGHT}" stroke="{ink}" stroke-width="3"/>' for x, y in sats)
+    return (_blob(tint) + links + nodes +
+            f'<path d="M32 18l12 7v14l-12 7l-12-7V25z" fill="{LIGHT}" stroke="{ink}" stroke-width="3" '
+            f'stroke-linejoin="round"/>'
+            f'<path transform="translate(32 32)" d="{star}" fill="{accent or ink}"/>')
+
+
 ICONS = {f.__name__: f for f in (source, assumption, missing, risk, signoff, magnifier, ai_output, person, team,
                                  gate, client, leader, checklist, stack, chat, clock, lock, eye, flag, handoff,
-                                 code, report)}
+                                 code, report, agent)}
 
 
 def icon(name, ink=None, tint=None, accent=None):

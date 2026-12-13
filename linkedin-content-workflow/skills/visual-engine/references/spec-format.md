@@ -54,10 +54,11 @@ Text rules for every field:
 | `compare` | `left_title`, `right_title`, `left`, `right` ([icon, label] x 2 to 4 each) | Two lanes: the risky route and the checked route |
 | `filter` | `top_label`, `bottom_label` | Many AI outputs pour into a funnel; one signed item comes out |
 | `strip` | `items` ([icon, LABEL]), `size`, `label_size`, `accent_last` | A left-to-right chain of icons with arrows |
+| `agent_hub` | `nodes` ([icon, label] x 3 to 6), `core` ([icon, LABEL], default agent AGENT), `stamp_text` (default the brand stamp; `false` for none), `label_size` | An AI agent at the centre wired to the checks or tools around it, with a glow and data moving along the links. Best with `"dark": true` at the top of the spec |
 
 ## House icons
 
-`source`, `assumption`, `missing`, `risk`, `signoff`, `magnifier`, `ai_output`, `person`, `team`, `gate`, `client`, `leader`, `checklist`, `stack`, `chat`, `clock`, `lock`, `eye`, `flag`, `handoff`, `code`, `report`.
+`source`, `assumption`, `missing`, `risk`, `signoff`, `magnifier`, `ai_output`, `person`, `team`, `gate`, `client`, `leader`, `checklist`, `stack`, `chat`, `clock`, `lock`, `eye`, `flag`, `handoff`, `code`, `report`, `agent` (an AI agent as a hub calling tools, never a robot).
 
 All are drawn in `scripts/icons.py` on a 64-unit grid: ink line art, one stroke weight, round caps, a soft tint shape behind. Add new icons there in the same style; never import downloaded icon sets.
 
