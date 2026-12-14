@@ -95,6 +95,7 @@ def check_links(files) -> list[str]:
         if f.suffix != ".md":
             continue
         text = re.sub(r"```.*?```", "", f.read_text(encoding="utf-8"), flags=re.S)
+        text = re.sub(r"`[^`\n]*`", "", text)  # links shown as code are examples, not links
         for target in LINK.findall(text):
             if re.match(r"^[a-z][a-z0-9+.-]*:", target) or target.startswith("#"):
                 continue
