@@ -18,6 +18,11 @@ Start a new session so the hooks load, then type `/setup`. That is the only
 install: agents, writing skills, visuals, hooks and the setup wizard all
 ship in the one plugin.
 
+In the Claude desktop app, on the web or on mobile, add it under
+Customize > Plugins (no CLI or IDE needed). It works in Cowork and in chat;
+chat makes drafts only and never schedules. See
+[where it works](linkedin-content-workflow/docs/SURFACES.md).
+
 The repository is private for now, so these lines work only for GitHub
 accounts with access to it until it is made public.
 
