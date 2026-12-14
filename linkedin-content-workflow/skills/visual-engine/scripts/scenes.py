@@ -14,6 +14,8 @@ Agent scenes (engine v2), for posts about AI agents and automated workflows:
   orchestrate  a lead agent hands work to specialist agents; their output meets at a human gate
   pipeline     agent cards along a spine, work packets moving between them, a sign-off at the end
   dashboard    a control view of agent cards with status lights; one flagged for a person
+  agent_hub    an agent at the centre wired to the checks or tools around it, with a glow and
+               data moving along the links; reads best on a dark page ("dark": true)
 """
 import math
 
@@ -45,16 +47,36 @@ def road(p, x, y, w, h, steps, start=("report", "DRAFT"), end=("person", "READER
     ys0, ys1 = y + 80, y + h - 170
     row_gap = (ys1 - ys0) / (rows - 1)
     ys = [ys0 + i * row_gap for i in range(rows)]
-    turn = row_gap / 2
+    # The bends are half ellipses: as tall as the gap between rows, but only as wide as the
+    # page allows once every checkpoint on the busiest row has room for its label.
+    per_row = [0] * rows
+    for i in range(n):
+        per_row[min(i * rows // n, rows - 1)] += 1
+    pitch = 250
+    last_dir_right = (rows - 1) % 2 == 0
+
+    def room(r):
+        """(left, right) room kept clear on row r: the start icon on the first row, and on the
+        last row the end icon and its stamp, on whichever side the road ends."""
+        lo, hi = (110 if r == 0 else 40), 40
+        if r == rows - 1:
+            if last_dir_right:
+                hi = 300
+            else:
+                lo = max(lo, 300)
+        return lo, hi
+
+    need = max(sum(room(r)) + k * pitch for r, k in enumerate(per_row))
+    turn_y = row_gap / 2
+    turn = max(60, min(turn_y, (w - 48 - need) / 2))
     left, right = x + turn + 24, x + w - turn - 24
     # road path
     d = f"M{left} {ys[0]}"
     for i in range(rows - 1):
         if i % 2 == 0:
-            d += f" L{right} {ys[i]} A{turn} {turn} 0 0 1 {right} {ys[i + 1]}"
+            d += f" L{right} {ys[i]} A{turn} {turn_y} 0 0 1 {right} {ys[i + 1]}"
         else:
-            d += f" L{left} {ys[i]} A{turn} {turn} 0 0 0 {left} {ys[i + 1]}"
-    last_dir_right = (rows - 1) % 2 == 0
+            d += f" L{left} {ys[i]} A{turn} {turn_y} 0 0 0 {left} {ys[i + 1]}"
     chevrons = []
     for i in range(rows - 1):
         ax = right + turn if i % 2 == 0 else left - turn
@@ -69,14 +91,11 @@ def road(p, x, y, w, h, steps, start=("report", "DRAFT"), end=("person", "READER
           f'stroke-linecap="round"/>' + "".join(chevrons), picture=True)
     # checkpoint positions: spread along rows (first row starts after the start icon, last row ends before the end icon)
     slots = []
-    per_row = [0] * rows
-    for i in range(n):
-        per_row[min(i * rows // n, rows - 1)] += 1
     idx = 0
     for r in range(rows):
         k = per_row[r]
-        lo = left + (110 if r == 0 else 40)
-        hi = right - (170 if r == rows - 1 else 40)
+        lo_room, hi_room = room(r)
+        lo, hi = left + lo_room, right - hi_room
         xs = [lo + (hi - lo) * (j + 0.5) / k for j in range(k)] if k else []
         if r % 2 == 1:
             xs = xs[::-1]
@@ -392,5 +411,78 @@ def dashboard(p, x, y, w, h, agents, title="AGENTS", label_size=28):
             p.text(tx + 24, ty + th + 12, word, "mono", 20, p.c["GRAPHITE"], kind="meta", tracking=2)
 
 
+def _vivid(hexcol, dark):
+    """The tint for a link on the hub. Kept to the brand kit's own colours, so the page
+    passes the palette check; pale tints already read well on a dark page."""
+    return hexcol
+
+
+def agent_hub(p, x, y, w, h, nodes, core=("agent", "AGENT"), stamp_text=None, label_size=26):
+    """nodes: list of (icon, label), 3 to 6, wired to the agent in the centre.
+
+    The ring of checks sits on an orbit; each link carries a small data packet in its own tint.
+    The stamp (the page's one signal element) sits at the bottom right, where the work goes live."""
+    import math
+    n = len(nodes)
+    cx, cy = x + w / 2, y + h / 2 + 12
+    R = min(w, h) / 2 - 112           # orbit radius for the check nodes; room above for the top label
+    dark = p.bg != PAPER
+    r_node, r_core = 54, 78
+    ink, hair, light = p.c["INK"], p.c["HAIR"], LIGHT
+    glow = _vivid(tint(1), dark)
+    # orbits and glow
+    p.add('<defs><radialGradient id="agentglow" cx="50%" cy="50%" r="50%">'
+          f'<stop offset="0%" stop-color="{glow}" stop-opacity="0.85"/>'
+          f'<stop offset="55%" stop-color="{glow}" stop-opacity="0.22"/>'
+          f'<stop offset="100%" stop-color="{glow}" stop-opacity="0"/></radialGradient></defs>'
+          f'<circle cx="{cx}" cy="{cy}" r="{R * 0.95:.1f}" fill="url(#agentglow)"/>'
+          f'<circle cx="{cx}" cy="{cy}" r="{R:.1f}" fill="none" stroke="{hair}" stroke-width="2" '
+          f'stroke-dasharray="3 10" stroke-linecap="round"/>'
+          f'<circle cx="{cx}" cy="{cy}" r="{R * 0.55:.1f}" fill="none" stroke="{hair}" stroke-width="1.5" '
+          f'stroke-dasharray="2 8" stroke-linecap="round"/>', picture=True)
+    # small tool dots on the inner orbit, between the links
+    for k in range(n):
+        a = -math.pi / 2 + (k + 0.5) * 2 * math.pi / n
+        px, py = cx + R * 0.55 * math.cos(a), cy + R * 0.55 * math.sin(a)
+        p.add(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="6" fill="{_vivid(tint(k + 2), dark)}"/>')
+    slots = []
+    for i, (ic, label) in enumerate(nodes):
+        a = -math.pi / 2 + i * 2 * math.pi / n
+        nx, ny = cx + R * math.cos(a), cy + R * math.sin(a)
+        col = _vivid(tint(i), dark)
+        # link with a data packet part way along
+        # a link heading down starts below the agent's label, so it never runs through the word
+        r_start = r_core + 58 if math.sin(a) > 0.6 else r_core
+        sx, sy = cx + r_start * math.cos(a), cy + r_start * math.sin(a)
+        ex, ey = nx - (r_node + 8) * math.cos(a), ny - (r_node + 8) * math.sin(a)
+        mx, my = sx + (ex - sx) * 0.55, sy + (ey - sy) * 0.55
+        p.add(f'<path d="M{sx:.1f} {sy:.1f}L{ex:.1f} {ey:.1f}" stroke="{col}" stroke-width="4" '
+              f'stroke-linecap="round" stroke-dasharray="1 11"/>'
+              f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="8" fill="{col}"/>'
+              f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="14" fill="none" stroke="{col}" stroke-width="2" '
+              f'stroke-opacity="0.5"/>')
+        # node with a halo in its tint
+        p.add(f'<circle cx="{nx:.1f}" cy="{ny:.1f}" r="{r_node + 10}" fill="none" stroke="{col}" '
+              f'stroke-width="3" stroke-opacity="0.7"/>'
+              f'<circle cx="{nx:.1f}" cy="{ny:.1f}" r="{r_node}" fill="{light}" stroke="{col}" stroke-width="3"/>')
+        p.place(icon(ic, INK, tint(i)), nx - 40, ny - 40, 80, 80, (64, 64))
+        below = ny >= cy - R * 0.3
+        ly = ny + r_node + 18 if below else ny - r_node - 18 - p.measure_para(label, 220, "sans_sb", label_size, 1.15)
+        p.para(nx - 110, ly, label, 220, "sans_sb", label_size, ink, kind="label", leading=1.15, align="center")
+        slots.append((nx, ny))
+    # the agent at the centre
+    cic, clab = core
+    p.add(f'<circle cx="{cx}" cy="{cy}" r="{r_core + 14}" fill="none" stroke="{glow}" stroke-width="3"/>'
+          f'<circle cx="{cx}" cy="{cy}" r="{r_core}" fill="{light}"/>', picture=True)
+    p.place(icon(cic, INK, tint(0)), cx - 62, cy - 66, 124, 124, (64, 64))
+    p.text(cx, cy + r_core + 24, clab, "mono", 22, ink, kind="meta", anchor="ma", tracking=4)
+    if stamp_text is not False:
+        st = stamp_text or (None, None)
+        if isinstance(st, str):
+            st = (st, None)
+        stamp(p, x + w - 78, y + h - 70, 74, *st)
+    return slots
+
+
 SCENES = {"road": road, "inspect": inspect, "compare": compare, "filter": filter_scene, "strip": strip,
-          "agent_loop": agent_loop, "orchestrate": orchestrate, "pipeline": pipeline, "dashboard": dashboard}
+          "agent_loop": agent_loop, "orchestrate": orchestrate, "pipeline": pipeline, "dashboard": dashboard, "agent_hub": agent_hub}

@@ -1,18 +1,34 @@
-<p align="center">
-  <img src="assets/linkedin-skills-hero.png" alt="12 Claude Code and Codex skills for LinkedIn marketing — open source, MIT licensed" width="900" />
-</p>
+# LinkedIn Content Workflow and LinkedIn Skills for Claude Code
 
-# LinkedIn Marketing Skills for Claude Code and Codex
+This repository holds two Claude Code plugins in one marketplace, `creativemyntra-linkedin`:
+
+| Plugin | What it is | Author | Licence |
+| --- | --- | --- | --- |
+| [`linkedin-content-workflow`](linkedin-content-workflow/README.md) | A full LinkedIn content workflow: one agent per stage (research, plan, write, design, review, schedule, results), a `/setup` wizard, a small workflow memory, picture-led visuals with motion and optional voiceover, and hooks that block scheduling until you type your approval. | Amar Singh | MIT ([licence](linkedin-content-workflow/LICENSE)) |
+| `linkedin-skills` | The 12 LinkedIn writing skills the workflow builds on (post writer, humanizer, content planner, interviewer and more). Documented below as published upstream. | Serge Bulaev, from [sergebulaev/linkedin-skills](https://github.com/sergebulaev/linkedin-skills) | MIT ([licence](LICENSE)) |
+
+## Install the workflow
+
+```bash
+/plugin marketplace add creativemyntra/linkedin-automation
+/plugin install linkedin-skills@creativemyntra-linkedin
+/plugin install linkedin-content-workflow@creativemyntra-linkedin
+```
+
+Then run `/setup` in the folder where you want your posts kept. The workflow needs `linkedin-skills`, so install both. Full steps, requirements and troubleshooting are in [the install guide](linkedin-content-workflow/docs/INSTALL.md), and day-to-day use is in [the workflow README](linkedin-content-workflow/README.md).
+
+Your posts, pictures and videos stay in your own `linkedin-state` folder, never in this repository.
+
+This project isn't made by, endorsed by or connected with LinkedIn.
+
+---
+
+# The linkedin-skills bundle (upstream)
+
+The rest of this page is the upstream documentation for the `linkedin-skills` bundle by Serge Bulaev, kept so its skills, options and credits stay with it. Install commands below point at the upstream repository; to get the bundle from this marketplace, use the commands above.
 
 <p align="center">
-  <a href="https://github.com/hesreallyhim/awesome-claude-code"><img src="https://awesome.re/mentioned-badge.svg" alt="Mentioned in Awesome Claude Code"></a>
-  <img src="https://img.shields.io/github/v/release/sergebulaev/linkedin-skills?color=1E40AF&label=release" alt="Latest release">
-  <img src="https://img.shields.io/badge/Claude_Code-Compatible-D97757?logo=anthropic&logoColor=white" alt="Claude Code Compatible">
-  <img src="https://img.shields.io/badge/Codex-Compatible-111827" alt="Codex Compatible">
-  <img src="https://img.shields.io/badge/Claude-Skills-8A63D2" alt="Claude Skills">
-  <img src="https://img.shields.io/badge/License-MIT-22C55E.svg" alt="MIT License">
-  <img src="https://img.shields.io/github/stars/sergebulaev/linkedin-skills?style=social" alt="GitHub stars">
-  <img src="https://img.shields.io/badge/PRs-welcome-F59E0B.svg" alt="PRs Welcome">
+  <img src="assets/linkedin-skills-hero.png" alt="12 Claude Code and Codex skills for LinkedIn marketing, open source, MIT licensed" width="900" />
 </p>
 
 **Claude skills for LinkedIn.** 12 Claude Code and Codex skills that write LinkedIn posts, comments, and replies in your voice. They draft content, strip AI tells, and wait for your approval before anything gets published. No coding required.

@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "LinkedIn plugins for Claude Code: the LinkedIn Content Workflow plugin (stage agents, approval hooks, setup wizard, workflow memory) by Amar Singh, and the linkedin-skills bundle by Serge Bulaev that it builds on.",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "plugins": [
     {
       "name": "linkedin-content-workflow",
       "source": "./linkedin-content-workflow",
       "description": "A LinkedIn content workflow for any professional: one agent per stage, a /setup wizard, a small workflow memory, and hooks that enforce your content rules and your typed approval before anything is scheduled.",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "author": {
         "name": "Amar Singh",
         "url": "https://github.com/creativemyntra"
