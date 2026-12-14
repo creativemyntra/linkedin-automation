@@ -5,14 +5,14 @@
     "url": "https://github.com/creativemyntra"
   },
   "metadata": {
-    "description": "LinkedIn plugins for Claude Code: the LinkedIn Content Workflow plugin (stage agents, approval hooks, setup wizard, workflow memory) by Amar Singh, and the linkedin-skills bundle by Serge Bulaev that it builds on.",
+    "description": "LinkedIn Content Workflow by Amar Singh: one Claude Code plugin that researches, plans, writes, designs and reviews your LinkedIn posts, with your typed approval before anything goes live.",
     "version": "0.3.0"
   },
   "plugins": [
     {
       "name": "linkedin-content-workflow",
       "source": "./linkedin-content-workflow",
-      "description": "A LinkedIn content workflow for any professional: one agent per stage, a /setup wizard, a small workflow memory, and hooks that enforce your content rules and your typed approval before anything is scheduled.",
+      "description": "A LinkedIn content workflow for any professional: research, planning, writing in your voice, a humanizer, branded visuals and video, comment and reply drafting, a /setup wizard, workflow memory, and hooks that enforce your rules and your typed approval before anything is scheduled.",
       "version": "0.3.0",
       "author": {
         "name": "Amar Singh",
@@ -27,33 +27,9 @@
         "agents",
         "hooks",
         "approval-gate",
-        "project-management"
-      ],
-      "category": "productivity"
-    },
-    {
-      "name": "linkedin-skills",
-      "source": "./",
-      "description": "Bundle of 12 LinkedIn marketing skills for Claude Code and Codex with verified 2026 hook formulas, comment + reply templates that earn author replies, a unified humanizer (rewrite + `--mode audit` pre-publish check, plus bundled emoji-detector, detector-spread tester, rule-explainer sub-tools), profile rewriter, content planner, employee advocacy playbook, thread monitor (warm-reply window author-reply tracking), and engager analytics (likers + commenters ICP segmentation), interviewer (Story Bank of receipts, turning points and positions).",
-      "version": "1.1.32",
-      "author": {
-        "name": "Serge Bulaev",
-        "url": "https://github.com/sergebulaev"
-      },
-      "homepage": "https://github.com/sergebulaev/linkedin-skills",
-      "license": "MIT",
-      "keywords": [
-        "linkedin",
-        "marketing",
-        "social-media",
-        "content-creation",
-        "claude-skills",
-        "codex-skills",
-        "anthropic",
-        "ai-agents",
         "personal-branding",
-        "b2b",
-        "viral-content"
+        "content-planning",
+        "humanizer"
       ],
       "category": "productivity"
     }
