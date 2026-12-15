@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Repository checks run in CI for the creativemyntra-linkedin marketplace.
+"""Repository checks run in CI for the creativemyntra marketplace.
 
-The plugin itself lives in creativemyntra/linkedin-content-workflow; this
+The plugin itself lives in creativemyntra/sealquill; this
 repository only lists it.
 
 1. No credentials or private state files are tracked.
