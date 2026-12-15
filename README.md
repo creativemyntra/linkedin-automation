@@ -1,11 +1,12 @@
-# LinkedIn Content Workflow
+# LinkedIn Content Workflow: marketplace
 
-A Claude Code plugin by Amar Singh that runs your LinkedIn posting as a
-weekly workflow: research, plan, write in your voice, design, check, and
-schedule only after you approve. Built for any professional who posts on
-LinkedIn.
+This repository is Amar Singh's Claude plugin marketplace. It lists one
+plugin, LinkedIn Content Workflow, which lives in its own repository:
+[creativemyntra/linkedin-content-workflow](https://github.com/creativemyntra/linkedin-content-workflow).
 
-![Sample visuals drawn by the plugin from neutral example posts](linkedin-content-workflow/docs/assets/gallery.png)
+LinkedIn Content Workflow runs your LinkedIn posting as a weekly workflow:
+research, plan, write in your voice, design, check, and schedule only after
+you approve.
 
 ## Install
 
@@ -14,41 +15,35 @@ LinkedIn.
 /plugin install linkedin-content-workflow@creativemyntra-linkedin
 ```
 
-Start a new session so the hooks load, then type `/setup`. That is the only
-install: agents, writing skills, visuals, hooks and the setup wizard all
-ship in the one plugin.
+Claude Code reads the marketplace file here and installs the plugin from
+creativemyntra/linkedin-content-workflow, so you always get the current
+release. Installing straight from the plugin repository gives the same code:
 
-In the Claude desktop app, on the web or on mobile, add it under
-Customize > Plugins (no CLI or IDE needed). It works in Cowork and in chat;
-chat makes drafts only and never schedules. See
-[where it works](linkedin-content-workflow/docs/SURFACES.md).
+```text
+/plugin marketplace add creativemyntra/linkedin-content-workflow
+/plugin install linkedin-content-workflow@creativemyntra-linkedin
+```
 
-The repository is private for now, so these lines work only for GitHub
-accounts with access to it until it is made public.
+Start a new session so the hooks load, then type `/setup`. In the Claude
+desktop app, on the web or on mobile, add it under Customize > Plugins.
+
+Both repositories are private for now, so these lines work only for GitHub
+accounts with access to them until they are made public.
 
 ## What's in this repository
 
 | Path | What it is |
 | --- | --- |
-| [`linkedin-content-workflow/`](linkedin-content-workflow/) | The plugin: agents, skills, hooks, scripts, tests and docs |
-| [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | The marketplace entry Claude Code installs from |
+| [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | The marketplace entry that points at the plugin repository |
 | [`.github/`](.github/) | Checks that run on every pull request |
 
-Your own posts, pictures and settings never live here. They stay in a
-`linkedin-state` folder on your computer.
-
-## Read next
-
-- [How to use it on PC, desktop, web and mobile](linkedin-content-workflow/docs/GUIDE.md)
-- [Plugin overview](linkedin-content-workflow/README.md)
-- [Install and troubleshooting](linkedin-content-workflow/docs/INSTALL.md)
-- [How the weekly loop works](linkedin-content-workflow/docs/USAGE.md)
-- [Visuals, motion and voiceover](linkedin-content-workflow/docs/VISUALS.md)
-- [Changelog](linkedin-content-workflow/CHANGELOG.md)
+Version 0.5.0 and everything before it were built in the
+`linkedin-content-workflow/` folder of this repository. That history is kept
+here, and the plugin repository carries the same history from its first
+commit.
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). Credits and third-party notices are in
-[ACKNOWLEDGEMENTS.md](linkedin-content-workflow/ACKNOWLEDGEMENTS.md).
+MIT, see [LICENSE](LICENSE).
 
 This plugin isn't made by, endorsed by or connected with LinkedIn.
