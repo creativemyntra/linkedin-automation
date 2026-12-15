@@ -39,6 +39,7 @@ Your own posts, pictures and settings never live here. They stay in a
 
 ## Read next
 
+- [How to use it on PC, desktop, web and mobile](linkedin-content-workflow/docs/GUIDE.md)
 - [Plugin overview](linkedin-content-workflow/README.md)
 - [Install and troubleshooting](linkedin-content-workflow/docs/INSTALL.md)
 - [How the weekly loop works](linkedin-content-workflow/docs/USAGE.md)
