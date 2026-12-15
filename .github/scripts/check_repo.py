@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Repository checks run in CI for the LinkedIn Content Workflow plugin.
+"""Repository checks run in CI for the creativemyntra-linkedin marketplace.
+
+The plugin itself lives in creativemyntra/linkedin-content-workflow; this
+repository only lists it.
 
 1. No credentials or private state files are tracked.
-2. Every skill, agent and command file has front matter with a name or
-   description, and every skill's name matches its folder.
+2. The marketplace file parses and points every plugin at a GitHub repo.
 3. Every relative link in a Markdown file points at a file that exists.
 
 Run from the repository root: python3 .github/scripts/check_repo.py
@@ -11,13 +13,14 @@ Exits 1 and lists every problem when a check fails.
 """
 from __future__ import annotations
 
+import json
 import pathlib
 import re
 import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PLUGIN = ROOT / "linkedin-content-workflow"
+MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
 
 SECRET_PATTERNS = [
     re.compile(r"sk-[A-Za-z0-9_-]{20,}"),              # OpenAI-style keys
@@ -55,37 +58,23 @@ def check_secrets(files) -> list[str]:
     return problems
 
 
-def front_matter(path: pathlib.Path) -> dict | None:
-    text = path.read_text(encoding="utf-8")
-    if not text.startswith("---\n"):
-        return None
-    end = text.find("\n---", 4)
-    if end < 0:
-        return None
-    fields = {}
-    for line in text[4:end].splitlines():
-        m = re.match(r"^([A-Za-z_-]+):\s*(.*)$", line)
-        if m:
-            fields[m.group(1)] = m.group(2).strip().strip('"')
-    return fields
-
-
-def check_front_matter() -> list[str]:
+def check_marketplace() -> list[str]:
+    try:
+        data = json.loads(MARKETPLACE.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError) as exc:
+        return [f".claude-plugin/marketplace.json: {exc}"]
     problems = []
-    for skill in sorted(PLUGIN.glob("skills/*/SKILL.md")):
-        fm = front_matter(skill)
-        rel = skill.relative_to(ROOT)
-        if fm is None:
-            problems.append(f"{rel}: no front matter")
-        elif fm.get("name") != skill.parent.name:
-            problems.append(f"{rel}: name '{fm.get('name')}' doesn't match folder '{skill.parent.name}'")
-        elif not fm.get("description"):
-            problems.append(f"{rel}: no description")
-    for kind in ("agents", "commands"):
-        for f in sorted(PLUGIN.glob(f"{kind}/*.md")):
-            fm = front_matter(f)
-            if fm is None or not fm.get("description"):
-                problems.append(f"{f.relative_to(ROOT)}: front matter needs a description")
+    for key in ("name", "owner", "plugins"):
+        if key not in data:
+            problems.append(f"marketplace.json: missing {key}")
+    for plugin in data.get("plugins", []):
+        src = plugin.get("source")
+        if not (isinstance(src, dict) and src.get("source") == "github"
+                and re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", str(src.get("repo", "")))):
+            problems.append(f"marketplace.json: plugin {plugin.get('name')} needs a github source with owner/repo")
+        for key in ("name", "description", "version"):
+            if not plugin.get(key):
+                problems.append(f"marketplace.json: plugin {plugin.get('name')} has no {key}")
     return problems
 
 
@@ -111,7 +100,7 @@ def main() -> int:
     files = [f for f in tracked_files() if f.exists()]
     checks = {
         "no credentials or private files": check_secrets(files),
-        "skill, agent and command front matter": check_front_matter(),
+        "marketplace file": check_marketplace(),
         "relative Markdown links": check_links(files),
     }
     failed = False
